@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation, Trans } from 'react-i18next';
 import { 
   TrendingUp, 
   Calendar, 
@@ -28,6 +29,8 @@ import {
 } from 'recharts';
 
 export default function App() {
+  const { t, i18n } = useTranslation();
+
   // Tabs State
   const [activeTab, setActiveTab] = useState('overview');
 
@@ -129,7 +132,7 @@ export default function App() {
   // Handle Crawling Trigger
   const handleCrawl = async () => {
     setCrawling(true);
-    setCrawlLog('Connecting to crawler engine...');
+    setCrawlLog(t('Crawler connected. Initializing...'));
     try {
       const res = await fetch('/api/crawl', {
         method: 'POST',
@@ -138,15 +141,15 @@ export default function App() {
       });
       const data = await res.json();
       if (res.ok) {
-        setCrawlLog(`Success! Scraped ${data.drawingsCount || 0} drawing records for ${crawlRegion}.`);
+        setCrawlLog(t('Crawl Success! Scraped {{count}} drawings.', { count: data.drawingsCount || 0 }));
         fetchProvinces();
         fetchAnalytics();
         fetchDrawings(1);
       } else {
-        setCrawlLog(`Error: ${data.error || 'Unknown error'}`);
+        setCrawlLog(`${t('Error')}: ${data.error || 'Unknown error'}`);
       }
     } catch (err) {
-      setCrawlLog(`Network Error: ${err.message}`);
+      setCrawlLog(`${t('Network Error')}: ${err.message}`);
     } finally {
       setCrawling(false);
     }
@@ -170,7 +173,7 @@ export default function App() {
           return (
             <div key={idx} className="flex justify-between items-center py-1.5 border-b border-white/[0.04] last:border-0 text-xs">
               <span className="text-text-secondary font-semibold min-w-[70px]">
-                {p.prize_name === 'DB' ? 'Đặc Biệt' : `Giải ${p.prize_name}`}
+                {p.prize_name === 'DB' ? t('Đặc Biệt') : `${t('Giải')} ${p.prize_name}`}
               </span>
               <div className="flex flex-wrap gap-1.5 justify-end max-w-[220px]">
                 {vals.map((v, vidx) => (
@@ -209,29 +212,61 @@ export default function App() {
       
       {/* HEADER NAVBAR */}
       <header className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl shadow-xl shadow-black/40 p-4 md:px-6 md:py-5 flex flex-col lg:flex-row justify-between items-center gap-6 mb-6">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-neon-cyan to-neon-green flex items-center justify-center font-black text-xl text-bg-dark shadow-lg shadow-neon-cyan/20">
-            XS
+        <div className="flex items-center justify-between w-full lg:w-auto gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-neon-cyan to-neon-green flex items-center justify-center font-black text-xl text-bg-dark shadow-lg shadow-neon-cyan/20">
+              XS
+            </div>
+            <div>
+              <h1 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-neon-cyan to-neon-green bg-clip-text text-transparent flex items-center gap-2">
+                {t('app_title')}
+              </h1>
+              <p className="text-xs text-text-secondary font-medium tracking-wide">
+                {t('app_subtitle')}
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-neon-cyan to-neon-green bg-clip-text text-transparent flex items-center gap-2">
-              XỔ SỐ ANALYTICS
-            </h1>
-            <p className="text-xs text-text-secondary font-medium tracking-wide">
-              Premium Traditional Lottery Pattern Analysis Vietnam
-            </p>
+
+          {/* Language Switcher */}
+          <div className="flex bg-black/20 p-1 rounded-xl border border-white/5 gap-1">
+            <button
+              onClick={() => {
+                i18n.changeLanguage('vi');
+                localStorage.setItem('vietnam-lottery-lang', 'vi');
+              }}
+              className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all duration-300 ${
+                i18n.language === 'vi'
+                  ? 'bg-gradient-to-r from-neon-cyan to-neon-green text-bg-dark font-black shadow-md'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              VI
+            </button>
+            <button
+              onClick={() => {
+                i18n.changeLanguage('en');
+                localStorage.setItem('vietnam-lottery-lang', 'en');
+              }}
+              className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all duration-300 ${
+                i18n.language === 'en'
+                  ? 'bg-gradient-to-r from-neon-cyan to-neon-green text-bg-dark font-black shadow-md'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              EN
+            </button>
           </div>
         </div>
 
         {/* Tab Headers */}
         <nav className="flex flex-wrap gap-1.5 bg-black/20 p-1.5 rounded-xl border border-white/5 w-full lg:w-auto overflow-x-auto">
           {[
-            { id: 'overview', label: 'Overview', icon: TrendingUp },
-            { id: 'frequencies', label: 'Frequencies', icon: Percent },
-            { id: 'headtail', label: 'Head & Tail', icon: Grid },
-            { id: 'logan', label: 'Lô Gan (Gaps)', icon: AlertCircle },
-            { id: 'kepsum', label: 'Kép & Sums', icon: Layers },
-            { id: 'history', label: 'Drawing History', icon: Calendar },
+            { id: 'overview', label: t('tab_overview'), icon: TrendingUp },
+            { id: 'frequencies', label: t('tab_frequencies'), icon: Percent },
+            { id: 'headtail', label: t('tab_headtail'), icon: Grid },
+            { id: 'logan', label: t('tab_logan'), icon: AlertCircle },
+            { id: 'kepsum', label: t('tab_kepsum'), icon: Layers },
+            { id: 'history', label: t('tab_history'), icon: Calendar },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -262,22 +297,22 @@ export default function App() {
           {/* Data Filter Panel */}
           <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl shadow-xl shadow-black/40 p-5 flex flex-col gap-5 hover:border-white/10 transition-all duration-300">
             <h2 className="text-xs font-bold tracking-wider text-text-secondary uppercase flex items-center gap-2 border-b border-white/5 pb-3">
-              <SlidersHorizontal size={14} className="text-neon-cyan" /> Filter controls
+              <SlidersHorizontal size={14} className="text-neon-cyan" /> {t('filter_controls')}
             </h2>
             
             {/* Region Selector */}
             <div className="flex flex-col gap-2">
-              <label className="text-xs text-text-secondary font-semibold">Region</label>
+              <label className="text-xs text-text-secondary font-semibold">{t('label_region')}</label>
               <div className="relative">
                 <select 
                   value={region} 
                   onChange={(e) => { setRegion(e.target.value); setProvince(''); }}
-                  className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none"
+                  className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none cursor-pointer"
                 >
-                  <option value="">All Regions</option>
-                  <option value="MB">Northern (XSMB)</option>
-                  <option value="MN">Southern (XSMN)</option>
-                  <option value="MT">Central (XSMT)</option>
+                  <option value="">{t('option_all_regions')}</option>
+                  <option value="MB">{t('option_northern')}</option>
+                  <option value="MN">{t('option_southern')}</option>
+                  <option value="MT">{t('option_central')}</option>
                 </select>
                 <ChevronDown size={14} className="absolute right-3 top-3 text-text-secondary pointer-events-none" />
               </div>
@@ -285,14 +320,14 @@ export default function App() {
 
             {/* Province Selector */}
             <div className="flex flex-col gap-2">
-              <label className="text-xs text-text-secondary font-semibold">Province</label>
+              <label className="text-xs text-text-secondary font-semibold">{t('label_province')}</label>
               <div className="relative">
                 <select 
                   value={province} 
                   onChange={(e) => setProvince(e.target.value)}
-                  className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none"
+                  className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none cursor-pointer"
                 >
-                  <option value="">All Provinces</option>
+                  <option value="">{t('option_all_provinces')}</option>
                   {provinces.map((p, idx) => (
                     <option key={idx} value={p.province}>{p.province} ({p.region})</option>
                   ))}
@@ -303,21 +338,21 @@ export default function App() {
 
             {/* Date Filters */}
             <div className="flex flex-col gap-2">
-              <label className="text-xs text-text-secondary font-semibold">From Date</label>
+              <label className="text-xs text-text-secondary font-semibold">{t('label_from_date')}</label>
               <input 
                 type="date" 
                 value={startDate} 
                 onChange={(e) => setStartDate(e.target.value)} 
-                className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200"
+                className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 cursor-pointer"
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label className="text-xs text-text-secondary font-semibold">To Date</label>
+              <label className="text-xs text-text-secondary font-semibold">{t('label_to_date')}</label>
               <input 
                 type="date" 
                 value={endDate} 
                 onChange={(e) => setEndDate(e.target.value)} 
-                className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200"
+                className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 cursor-pointer"
               />
             </div>
 
@@ -325,47 +360,50 @@ export default function App() {
               onClick={handleResetFilters}
               className="mt-2 w-full text-xs font-semibold py-2.5 bg-white/[0.04] border border-white/10 text-text-primary rounded-lg hover:bg-white/[0.08] hover:border-white/20 transition-all duration-300"
             >
-              Reset Filters
+              {t('btn_reset_filters')}
             </button>
           </div>
 
           {/* Crawler Panel */}
           <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl shadow-xl shadow-black/40 p-5 flex flex-col gap-5 hover:border-white/10 transition-all duration-300">
             <h2 className="text-xs font-bold tracking-wider text-text-secondary uppercase flex items-center gap-2 border-b border-white/5 pb-3">
-              <Database size={14} className="text-neon-green" /> Crawler Engine
+              <Database size={14} className="text-neon-green" /> {t('crawler_engine')}
             </h2>
 
             <div className="flex flex-col gap-2">
-              <label className="text-xs text-text-secondary font-semibold">Select Region</label>
+              <label className="text-xs text-text-secondary font-semibold">{t('label_select_region')}</label>
               <div className="relative">
                 <select 
                   value={crawlRegion} 
                   onChange={(e) => setCrawlRegion(e.target.value)}
-                  className="w-full bg-black/40 border border-white/5 focus:border-neon-green focus:ring-1 focus:ring-neon-green text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none"
+                  className="w-full bg-black/40 border border-white/5 focus:border-neon-green focus:ring-1 focus:ring-neon-green text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none cursor-pointer"
                 >
-                  <option value="mien-bac">Northern (XSMB)</option>
-                  <option value="mien-nam">Southern (XSMN)</option>
-                  <option value="mien-trung">Central (XSMT)</option>
+                  <option value="mien-bac">{t('option_northern_crawl')}</option>
+                  <option value="mien-nam">{t('option_southern_crawl')}</option>
+                  <option value="mien-trung">{t('option_central_crawl')}</option>
+                  <option value="all">{t('option_all_regions_crawl')}</option>
                 </select>
                 <ChevronDown size={14} className="absolute right-3 top-3 text-text-secondary pointer-events-none" />
               </div>
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-xs text-text-secondary font-semibold">Depth Range</label>
+              <label className="text-xs text-text-secondary font-semibold">{t('label_depth_range')}</label>
               <div className="relative">
                 <select 
                   value={crawlDays} 
                   onChange={(e) => setCrawlDays(parseInt(e.target.value))}
-                  className="w-full bg-black/40 border border-white/5 focus:border-neon-green focus:ring-1 focus:ring-neon-green text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none"
+                  className="w-full bg-black/40 border border-white/5 focus:border-neon-green focus:ring-1 focus:ring-neon-green text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none cursor-pointer"
                 >
-                  <option value={30}>Past 30 Days (Fast)</option>
-                  <option value={100}>Past 100 Days (Default)</option>
-                  <option value={180}>Past 6 Months</option>
-                  <option value={365}>Past 1 Year (Deep)</option>
+                  <option value={30}>{t('option_depth_30')}</option>
+                  <option value={100}>{t('option_depth_100')}</option>
+                  <option value={180}>{t('option_depth_180')}</option>
+                  <option value={365}>{t('option_depth_365')}</option>
                 </select>
                 <ChevronDown size={14} className="absolute right-3 top-3 text-text-secondary pointer-events-none" />
               </div>
+            </div>
+
             <div className="flex items-center gap-2 py-1">
               <input 
                 id="override-cache"
@@ -375,7 +413,7 @@ export default function App() {
                 className="w-4 h-4 rounded border-white/10 bg-black/40 text-neon-cyan focus:ring-neon-cyan focus:ring-offset-bg-dark accent-neon-cyan cursor-pointer"
               />
               <label htmlFor="override-cache" className="text-xs text-text-secondary font-semibold select-none cursor-pointer hover:text-text-primary transition-colors">
-                Override Local Cache
+                {t('label_override_cache')}
               </label>
             </div>
 
@@ -389,7 +427,7 @@ export default function App() {
               }`}
             >
               <RefreshCw size={15} className={crawling ? 'animate-spin' : ''} />
-              {crawling ? 'Crawling Data...' : 'Crawl Database'}
+              {crawling ? t('btn_crawling') : t('btn_crawl_db')}
             </button>
 
             {crawlLog && (
@@ -405,16 +443,18 @@ export default function App() {
           {loading ? (
             <div className="flex-1 flex flex-col items-center justify-center min-h-[450px] bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-8">
               <div className="w-12 h-12 rounded-full border-[3px] border-white/5 border-t-neon-cyan animate-spin"></div>
-              <p className="text-sm mt-4 text-text-secondary font-medium animate-pulse-slow">Analyzing lottery patterns in database...</p>
+              <p className="text-sm mt-4 text-text-secondary font-medium animate-pulse-slow">{t('loader_analyzing')}</p>
             </div>
           ) : !analytics || analytics.totalDrawings === 0 ? (
             <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl shadow-xl p-10 text-center flex flex-col items-center justify-center min-h-[450px]">
               <div className="w-16 h-16 bg-neon-pink/10 border border-neon-pink/20 rounded-2xl flex items-center justify-center mb-6">
                 <AlertCircle size={32} className="text-neon-pink text-glow-pink" />
               </div>
-              <h3 className="text-lg font-bold text-text-primary">No Lottery Data Available</h3>
+              <h3 className="text-lg font-bold text-text-primary">{t('no_data_title')}</h3>
               <p className="text-sm text-text-secondary mt-2 max-w-sm leading-relaxed">
-                Use the <span className="font-semibold text-neon-green">Crawler Engine</span> on the sidebar to fetch results from the past 100 days to begin analysis.
+                <Trans i18nKey="no_data_desc">
+                  Use the <span className="font-semibold text-neon-green">Crawler Engine</span> on the sidebar to fetch results from the past 100 days to begin analysis.
+                </Trans>
               </p>
             </div>
           ) : (
@@ -424,7 +464,7 @@ export default function App() {
                 
                 <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-5 flex items-center justify-between hover:border-white/10 transition-all duration-300">
                   <div>
-                    <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">Total Drawings</span>
+                    <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">{t('stat_total_drawings')}</span>
                     <h3 className="text-3xl font-extrabold text-neon-cyan mt-1.5 text-glow-cyan">{analytics.totalDrawings}</h3>
                   </div>
                   <div className="p-3 bg-cyan-500/5 rounded-xl border border-cyan-500/10">
@@ -434,7 +474,7 @@ export default function App() {
 
                 <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-5 flex items-center justify-between hover:border-white/10 transition-all duration-300">
                   <div>
-                    <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">Numbers Scanned</span>
+                    <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">{t('stat_numbers_scanned')}</span>
                     <h3 className="text-3xl font-extrabold text-neon-green mt-1.5 text-glow-green">{analytics.totalTailsCount}</h3>
                   </div>
                   <div className="p-3 bg-green-500/5 rounded-xl border border-green-500/10">
@@ -449,7 +489,7 @@ export default function App() {
                   return (
                     <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-5 flex items-center justify-between hover:border-white/10 transition-all duration-300">
                       <div>
-                        <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">Hottest Number</span>
+                        <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">{t('stat_hottest_number')}</span>
                         <h3 className="text-3xl font-extrabold text-neon-gold mt-1.5 text-glow-gold">
                           {hottest?.number} <span className="text-xs font-semibold text-text-secondary">({hottest?.count}x)</span>
                         </h3>
@@ -467,9 +507,9 @@ export default function App() {
                   return (
                     <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-5 flex items-center justify-between hover:border-white/10 transition-all duration-300">
                       <div>
-                        <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">Coldest Gap</span>
+                        <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">{t('stat_coldest_gap')}</span>
                         <h3 className="text-3xl font-extrabold text-neon-pink mt-1.5 text-glow-pink">
-                          {gan?.number} <span className="text-xs font-semibold text-text-secondary">({gan?.gap} draws)</span>
+                          {gan?.number} <span className="text-xs font-semibold text-text-secondary">({gan?.gap} {t('table_current_gap').toLowerCase()})</span>
                         </h3>
                       </div>
                       <div className="p-3 bg-red-500/5 rounded-xl border border-red-500/10">
@@ -487,16 +527,16 @@ export default function App() {
                 <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
                   {/* Top 5 Hot & Cold */}
                   <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-6 flex flex-col gap-6 hover:border-white/10 transition-all duration-300">
-                    <h3 className="text-base font-bold text-text-primary border-b border-white/5 pb-3">Frequency Extremes</h3>
+                    <h3 className="text-base font-bold text-text-primary border-b border-white/5 pb-3">{t('overview_extremes')}</h3>
                     
                     {/* Top 5 Hot */}
                     <div>
-                      <h4 className="text-xs font-bold uppercase text-neon-gold tracking-wider mb-3">🔥 Top 5 Hottest Numbers</h4>
+                      <h4 className="text-xs font-bold uppercase text-neon-gold tracking-wider mb-3">{t('overview_top_hot')}</h4>
                       <div className="flex flex-col gap-2">
                         {[...analytics.numberStats].sort((a,b) => b.count - a.count).slice(0, 5).map((n, i) => (
                           <div key={i} className="flex justify-between items-center bg-white/[0.02] hover:bg-white/[0.04] border border-white/5 rounded-xl px-4 py-2.5 transition-all duration-200">
                             <span className="font-extrabold text-lg text-neon-gold text-glow-gold">{n.number}</span>
-                            <span className="text-xs text-text-secondary font-medium">{n.count} apps ({n.percent}%)</span>
+                            <span className="text-xs text-text-secondary font-medium">{n.count} {t('overview_apps')} ({n.percent}%)</span>
                           </div>
                         ))}
                       </div>
@@ -504,12 +544,12 @@ export default function App() {
 
                     {/* Top 5 Cold */}
                     <div>
-                      <h4 className="text-xs font-bold uppercase text-neon-pink tracking-wider mb-3">❄️ Top 5 Coldest Numbers</h4>
+                      <h4 className="text-xs font-bold uppercase text-neon-pink tracking-wider mb-3">{t('overview_top_cold')}</h4>
                       <div className="flex flex-col gap-2">
                         {[...analytics.numberStats].sort((a,b) => a.count - b.count).slice(0, 5).map((n, i) => (
                           <div key={i} className="flex justify-between items-center bg-white/[0.02] hover:bg-white/[0.04] border border-white/5 rounded-xl px-4 py-2.5 transition-all duration-200">
                             <span className="font-extrabold text-lg text-neon-pink text-glow-pink">{n.number}</span>
-                            <span className="text-xs text-text-secondary font-medium">{n.count} apps ({n.percent}%)</span>
+                            <span className="text-xs text-text-secondary font-medium">{n.count} {t('overview_apps')} ({n.percent}%)</span>
                           </div>
                         ))}
                       </div>
@@ -519,7 +559,7 @@ export default function App() {
                   {/* Visual Chart of Number Frequencies (Top 25) */}
                   <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-6 flex flex-col hover:border-white/10 transition-all duration-300">
                     <h3 className="text-base font-bold text-text-primary border-b border-white/5 pb-3 mb-5">
-                      Hottest 25 Numbers Distribution
+                      {t('overview_chart_title')}
                     </h3>
                     <div className="flex-1 min-h-[320px] w-full">
                       <ResponsiveContainer width="100%" height="100%">
@@ -556,12 +596,12 @@ export default function App() {
                     <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-white/5 pb-4 mb-6 gap-2">
                       <div>
                         <h3 className="text-base font-bold text-text-primary">
-                          10x10 Frequency Heatmap (00-99)
+                          {t('freq_heatmap_title')}
                         </h3>
-                        <p className="text-xs text-text-secondary mt-1">Darker blue indicates higher frequency of appearances.</p>
+                        <p className="text-xs text-text-secondary mt-1">{t('freq_heatmap_desc')}</p>
                       </div>
                       <span className="text-[11px] font-semibold px-2.5 py-1 bg-yellow-500/10 border border-yellow-500/20 text-neon-gold rounded-full w-fit">
-                        Gold border = Double (Kép)
+                        {t('freq_double_kép_border')}
                       </span>
                     </div>
 
@@ -595,19 +635,19 @@ export default function App() {
                   {/* Full Frequencies Table */}
                   <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-all duration-300">
                     <h3 className="text-base font-bold text-text-primary border-b border-white/5 pb-4 mb-4">
-                      Full Probability Rankings (00-99)
+                      {t('freq_rankings_title')}
                     </h3>
                     <div className="max-h-[500px] overflow-y-auto border border-white/5 rounded-xl scrollbar-thin">
                       <table className="w-full border-collapse text-left">
                         <thead>
                           <tr className="border-b border-white/5 bg-black/20 sticky top-0 backdrop-blur">
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">Rank</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">Number</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">Appearances</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">Occurrence %</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">Current Gap</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">Double (Kép)</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">Digit Sum</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">{t('table_rank')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">{t('table_number')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">{t('table_appearances')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">{t('table_occurrence_pct')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">{t('table_current_gap')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">{t('table_double')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider">{t('table_digit_sum')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.02] bg-white/[0.01]">
@@ -615,16 +655,16 @@ export default function App() {
                             <tr key={item.number} className="hover:bg-white/[0.02] transition-colors duration-150">
                               <td className="px-5 py-3.5 text-sm text-text-secondary font-semibold">{index + 1}</td>
                               <td className="px-5 py-3.5 font-black text-neon-cyan text-base text-glow-cyan">{item.number}</td>
-                              <td className="px-5 py-3.5 text-sm font-medium">{item.count} times</td>
+                              <td className="px-5 py-3.5 text-sm font-medium">{item.count} {t('val_times')}</td>
                               <td className="px-5 py-3.5 text-sm font-medium">{item.percent}%</td>
-                              <td className="px-5 py-3.5 text-sm font-medium text-text-secondary">{item.gap} draws ago</td>
+                              <td className="px-5 py-3.5 text-sm font-medium text-text-secondary">{item.gap} {t('val_draws_ago')}</td>
                               <td className="px-5 py-3.5">
                                 {item.isKep ? (
                                   <span className="px-2.5 py-0.5 rounded bg-yellow-500/10 border border-yellow-500/20 text-neon-gold text-xs font-bold uppercase tracking-wider">
-                                    Kép
+                                    {t('val_yes')}
                                   </span>
                                 ) : (
-                                  <span className="text-text-muted text-xs font-medium">No</span>
+                                  <span className="text-text-muted text-xs font-medium">{t('val_no')}</span>
                                 )}
                               </td>
                               <td className="px-5 py-3.5 text-sm text-text-secondary">{item.sum} (Mod 10)</td>
@@ -644,7 +684,7 @@ export default function App() {
                   {/* Head Frequencies */}
                   <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-6 flex flex-col hover:border-white/10 transition-all duration-300">
                     <h3 className="text-base font-bold text-text-primary border-b border-white/5 pb-3 mb-5">
-                      Head (Tens Digit) Distributions
+                      {t('head_distribution_title')}
                     </h3>
                     <div className="h-64 mb-6">
                       <ResponsiveContainer width="100%" height="100%">
@@ -670,16 +710,16 @@ export default function App() {
                       <table className="w-full border-collapse text-left">
                         <thead>
                           <tr className="border-b border-white/5 bg-black/20">
-                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">Head Digit</th>
-                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">Count</th>
-                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">Distribution %</th>
+                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">{t('table_head_digit')}</th>
+                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">{t('table_count')}</th>
+                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">{t('table_distribution_pct')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.02] bg-white/[0.01]">
                           {analytics.headStats.map(h => (
                             <tr key={h.digit} className="hover:bg-white/[0.02] transition-colors">
                               <td className="px-5 py-3 font-bold text-neon-cyan text-base text-glow-cyan">{h.digit}</td>
-                              <td className="px-5 py-3 text-sm font-medium">{h.count} times</td>
+                              <td className="px-5 py-3 text-sm font-medium">{h.count} {t('val_times')}</td>
                               <td className="px-5 py-3 text-sm font-medium text-text-secondary">{h.percent}%</td>
                             </tr>
                           ))}
@@ -691,7 +731,7 @@ export default function App() {
                   {/* Tail Frequencies */}
                   <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-6 flex flex-col hover:border-white/10 transition-all duration-300">
                     <h3 className="text-base font-bold text-text-primary border-b border-white/5 pb-3 mb-5">
-                      Tail (Units Digit) Distributions
+                      {t('tail_distribution_title')}
                     </h3>
                     <div className="h-64 mb-6">
                       <ResponsiveContainer width="100%" height="100%">
@@ -717,17 +757,17 @@ export default function App() {
                       <table className="w-full border-collapse text-left">
                         <thead>
                           <tr className="border-b border-white/5 bg-black/20">
-                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">Tail Digit</th>
-                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">Count</th>
-                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">Distribution %</th>
+                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">{t('table_tail_digit')}</th>
+                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">{t('table_count')}</th>
+                            <th className="px-5 py-3 text-xs font-bold text-text-secondary uppercase">{t('table_distribution_pct')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.02] bg-white/[0.01]">
-                          {analytics.tailStats.map(t => (
-                            <tr key={t.digit} className="hover:bg-white/[0.02] transition-colors">
-                              <td className="px-5 py-3 font-bold text-neon-green text-base text-glow-green">{t.digit}</td>
-                              <td className="px-5 py-3 text-sm font-medium">{t.count} times</td>
-                              <td className="px-5 py-3 text-sm font-medium text-text-secondary">{t.percent}%</td>
+                          {analytics.tailStats.map(tailStat => (
+                            <tr key={tailStat.digit} className="hover:bg-white/[0.02] transition-colors">
+                              <td className="px-5 py-3 font-bold text-neon-green text-base text-glow-green">{tailStat.digit}</td>
+                              <td className="px-5 py-3 text-sm font-medium">{tailStat.count} {t('val_times')}</td>
+                              <td className="px-5 py-3 text-sm font-medium text-text-secondary">{tailStat.percent}%</td>
                             </tr>
                           ))}
                         </tbody>
@@ -744,45 +784,45 @@ export default function App() {
                     <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-white/5 pb-4 mb-5 gap-2">
                       <div>
                         <h3 className="text-base font-bold text-text-primary">
-                          Lô Gan Analysis (Cold numbers / Inactive streak)
+                          {t('logan_title')}
                         </h3>
-                        <p className="text-xs text-text-secondary mt-1">Identifies numbers with the longest streak since their last drawing appearance.</p>
+                        <p className="text-xs text-text-secondary mt-1">{t('logan_desc')}</p>
                       </div>
-                      <span className="text-xs text-neon-pink font-semibold text-glow-pink">Ordered by consecutive missing drawings</span>
+                      <span className="text-xs text-neon-pink font-semibold text-glow-pink">{t('logan_ordered')}</span>
                     </div>
 
                     <div className="border border-white/5 rounded-xl overflow-hidden">
                       <table className="w-full border-collapse text-left">
                         <thead>
                           <tr className="border-b border-white/5 bg-black/20">
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">Rank</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">Number</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">Missing Period</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">Appearances Rate</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">Total Apps</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">Status Level</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">{t('table_rank')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">{t('table_number')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">{t('table_missing_period')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">{t('table_apps_rate')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">{t('table_total_apps')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">{t('table_status_level')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.02] bg-white/[0.01]">
                           {analytics.ganStats.slice(0, 20).map((item, index) => {
                             let statusClass = 'text-text-secondary';
-                            let label = 'Normal';
+                            let label = t('status_normal');
                             if (item.gap >= 25) {
                               statusClass = 'text-neon-pink font-bold animate-pulse-slow text-glow-pink';
-                              label = 'Extreme Cold';
+                              label = t('status_extreme_cold');
                             } else if (item.gap >= 15) {
                               statusClass = 'text-neon-gold font-semibold text-glow-gold';
-                              label = 'Cold Gan';
+                              label = t('status_cold');
                             } else if (item.gap >= 8) {
                               statusClass = 'text-neon-cyan font-medium text-glow-cyan';
-                              label = 'Cooling';
+                              label = t('status_cooling');
                             }
 
                             return (
                               <tr key={item.number} className="hover:bg-white/[0.015] transition-colors duration-150">
                                 <td className="px-5 py-3.5 text-sm text-text-secondary font-semibold">{index + 1}</td>
                                 <td className="px-5 py-3.5 font-black text-neon-cyan text-base text-glow-cyan">{item.number}</td>
-                                <td className={`px-5 py-3.5 text-sm ${statusClass}`}>{item.gap} drawings</td>
+                                <td className={`px-5 py-3.5 text-sm ${statusClass}`}>{item.gap} {t('tab_history').toLowerCase()}</td>
                                 <td className="px-5 py-3.5 text-sm font-medium">{item.percent}%</td>
                                 <td className="px-5 py-3.5 text-sm font-medium text-text-secondary">{item.count}x</td>
                                 <td className="px-5 py-3.5">
@@ -810,16 +850,16 @@ export default function App() {
                   {/* Lô Kép table */}
                   <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-6 flex flex-col lg:col-span-1 hover:border-white/10 transition-all duration-300">
                     <h3 className="text-base font-bold text-text-primary border-b border-white/5 pb-3 mb-4">
-                      Double Numbers (Lô Kép)
+                      {t('kep_title')}
                     </h3>
                     <div className="border border-white/5 rounded-xl overflow-hidden">
                       <table className="w-full border-collapse text-left">
                         <thead>
                           <tr className="border-b border-white/5 bg-black/20">
-                            <th className="px-4 py-3 text-xs font-bold text-text-secondary uppercase">Number</th>
-                            <th className="px-4 py-3 text-xs font-bold text-text-secondary uppercase">Count</th>
-                            <th className="px-4 py-3 text-xs font-bold text-text-secondary uppercase">Percent %</th>
-                            <th className="px-4 py-3 text-xs font-bold text-text-secondary uppercase">Gap</th>
+                            <th className="px-4 py-3 text-xs font-bold text-text-secondary uppercase">{t('table_number')}</th>
+                            <th className="px-4 py-3 text-xs font-bold text-text-secondary uppercase">{t('table_count')}</th>
+                            <th className="px-4 py-3 text-xs font-bold text-text-secondary uppercase">{t('table_distribution_pct').replace('%', '')} %</th>
+                            <th className="px-4 py-3 text-xs font-bold text-text-secondary uppercase">{t('table_current_gap')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.02] bg-white/[0.01]">
@@ -829,7 +869,7 @@ export default function App() {
                               <td className="px-4 py-3 text-sm font-medium">{item.count}x</td>
                               <td className="px-4 py-3 text-sm font-medium text-text-secondary">{item.percent}%</td>
                               <td className={`px-4 py-3 text-sm font-semibold ${item.gap >= 10 ? 'text-neon-pink text-glow-pink' : 'text-text-secondary'}`}>
-                                {item.gap} draws
+                                {item.gap} {t('tab_history').toLowerCase()}
                               </td>
                             </tr>
                           ))}
@@ -841,7 +881,7 @@ export default function App() {
                   {/* Digit Sum Modulo 10 */}
                   <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-6 flex flex-col lg:col-span-2 hover:border-white/10 transition-all duration-300">
                     <h3 className="text-base font-bold text-text-primary border-b border-white/5 pb-3 mb-5">
-                      Digit Sum (Tổng đề) Modulo-10 Frequency
+                      {t('sum_title')}
                     </h3>
                     <div className="h-64 mb-6">
                       <ResponsiveContainer width="100%" height="100%">
@@ -867,10 +907,10 @@ export default function App() {
                       <table className="w-full border-collapse text-left">
                         <thead>
                           <tr className="border-b border-white/5 bg-black/20">
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">Digit Sum</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">Match Numbers</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">Appearances</th>
-                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">Percent %</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">{t('table_total_digit_sum')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">{t('table_match_numbers')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">{t('table_appearances')}</th>
+                            <th className="px-5 py-3.5 text-xs font-bold text-text-secondary uppercase">{t('table_distribution_pct')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.02] bg-white/[0.01]">
@@ -886,9 +926,9 @@ export default function App() {
                             }
                             return (
                               <tr key={s.sum} className="hover:bg-white/[0.02] transition-colors">
-                                <td className="px-5 py-3.5 font-bold text-neon-pink text-base text-glow-pink">Tổng {s.sum}</td>
+                                <td className="px-5 py-3.5 font-bold text-neon-pink text-base text-glow-pink">{t('Giải')} {s.sum}</td>
                                 <td className="px-5 py-3.5 text-xs text-text-secondary truncate max-w-xs">{examples.slice(0, 7).join(', ')}...</td>
-                                <td className="px-5 py-3.5 text-sm font-medium">{s.count} times</td>
+                                <td className="px-5 py-3.5 text-sm font-medium">{s.count} {t('val_times')}</td>
                                 <td className="px-5 py-3.5 text-sm font-semibold text-text-secondary">{s.percent}%</td>
                               </tr>
                             );
@@ -906,12 +946,16 @@ export default function App() {
                   <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-white/5 pb-4 gap-2">
                     <div>
                       <h3 className="text-base font-bold text-text-primary">
-                        Raw Drawing Results Log
+                        {t('history_title')}
                       </h3>
-                      <p className="text-xs text-text-secondary mt-1">Browse the latest individual drawing cards in chronological order.</p>
+                      <p className="text-xs text-text-secondary mt-1">{t('history_desc')}</p>
                     </div>
                     <span className="text-[11px] font-semibold px-3 py-1 bg-white/5 border border-white/10 text-text-secondary rounded-full w-fit">
-                      Showing {(pagination.page - 1) * pagination.limit + 1} - {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} results
+                      {t('history_showing', {
+                        start: (pagination.page - 1) * pagination.limit + 1,
+                        end: Math.min(pagination.page * pagination.limit, pagination.total),
+                        total: pagination.total
+                      })}
                     </span>
                   </div>
 
@@ -947,7 +991,7 @@ export default function App() {
                       }}
                       className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 bg-white/[0.04] border border-white/10 rounded-lg hover:bg-white/[0.08] transition-all duration-200 disabled:opacity-30 disabled:hover:bg-white/[0.04]"
                     >
-                      <ChevronLeft size={14} /> Previous
+                      <ChevronLeft size={14} /> {t('btn_prev')}
                     </button>
                     <span className="text-xs text-text-secondary font-bold">
                       Page {pagination.page} of {pagination.pages}
@@ -961,7 +1005,7 @@ export default function App() {
                       }}
                       className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 bg-white/[0.04] border border-white/10 rounded-lg hover:bg-white/[0.08] transition-all duration-200 disabled:opacity-30 disabled:hover:bg-white/[0.04]"
                     >
-                      Next <ChevronRight size={14} />
+                      {t('btn_next')} <ChevronRight size={14} />
                     </button>
                   </div>
                 </div>
@@ -973,7 +1017,7 @@ export default function App() {
 
       {/* FOOTER */}
       <footer className="mt-12 border-t border-white/5 py-6 text-center text-xs text-text-muted font-medium tracking-wide">
-        <p>&copy; 2026 Vietnam Traditional Lottery Pattern Analyzer. Built with React & Tailwind CSS.</p>
+        <p>{t('footer_text')}</p>
       </footer>
     </div>
   );

@@ -42,6 +42,22 @@ export async function crawlDate(regionKey, dateStr, options = {}) {
 // Wrapper for crawling historical range and syncing to the database (supports options like override)
 export async function crawlRange(regionKey, daysCount = 100, options = {}) {
   try {
+    if (regionKey === 'all') {
+      console.log(`Starting crawl database sync for ALL regions spanning past ${daysCount} days (override: ${options.override === true})...`);
+      let totalDrawingsScraped = 0;
+      const regions = ['mien-bac', 'mien-nam', 'mien-trung'];
+      for (const r of regions) {
+        console.log(`\n--- Crawling region: ${r} ---`);
+        await rawCrawlRange(r, daysCount, (batchDrawings) => {
+          totalDrawingsScraped += saveDrawingsToDb(batchDrawings);
+        }, options);
+        // Short pause between regions if not fully loaded from cache
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      console.log(`\nCrawl database sync finished for ALL regions. Total drawings processed: ${totalDrawingsScraped}`);
+      return { totalDrawingsScraped };
+    }
+
     console.log(`Starting crawl database sync for region ${regionKey} spanning past ${daysCount} days (override: ${options.override === true})...`);
     let totalDrawingsScraped = 0;
     

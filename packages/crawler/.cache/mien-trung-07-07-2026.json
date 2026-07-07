@@ -1,0 +1,1345 @@
+[
+  {
+    "region": "MT",
+    "province": "Đắk Lắk",
+    "date": "2026-07-07",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "620584"
+      },
+      {
+        "prizeName": "1",
+        "value": "72951"
+      },
+      {
+        "prizeName": "2",
+        "value": "04057"
+      },
+      {
+        "prizeName": "3",
+        "value": "78786"
+      },
+      {
+        "prizeName": "3",
+        "value": "68712"
+      },
+      {
+        "prizeName": "4",
+        "value": "81770"
+      },
+      {
+        "prizeName": "4",
+        "value": "90921"
+      },
+      {
+        "prizeName": "4",
+        "value": "55452"
+      },
+      {
+        "prizeName": "4",
+        "value": "76845"
+      },
+      {
+        "prizeName": "4",
+        "value": "33316"
+      },
+      {
+        "prizeName": "4",
+        "value": "37171"
+      },
+      {
+        "prizeName": "4",
+        "value": "02846"
+      },
+      {
+        "prizeName": "5",
+        "value": "4406"
+      },
+      {
+        "prizeName": "6",
+        "value": "2932"
+      },
+      {
+        "prizeName": "6",
+        "value": "9553"
+      },
+      {
+        "prizeName": "6",
+        "value": "7340"
+      },
+      {
+        "prizeName": "7",
+        "value": "572"
+      },
+      {
+        "prizeName": "8",
+        "value": "36"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Quảng Nam",
+    "date": "2026-07-07",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "353672"
+      },
+      {
+        "prizeName": "1",
+        "value": "57600"
+      },
+      {
+        "prizeName": "2",
+        "value": "80166"
+      },
+      {
+        "prizeName": "3",
+        "value": "58328"
+      },
+      {
+        "prizeName": "3",
+        "value": "68446"
+      },
+      {
+        "prizeName": "4",
+        "value": "44874"
+      },
+      {
+        "prizeName": "4",
+        "value": "52886"
+      },
+      {
+        "prizeName": "4",
+        "value": "39923"
+      },
+      {
+        "prizeName": "4",
+        "value": "46935"
+      },
+      {
+        "prizeName": "4",
+        "value": "49045"
+      },
+      {
+        "prizeName": "4",
+        "value": "37786"
+      },
+      {
+        "prizeName": "4",
+        "value": "15570"
+      },
+      {
+        "prizeName": "5",
+        "value": "2647"
+      },
+      {
+        "prizeName": "6",
+        "value": "4919"
+      },
+      {
+        "prizeName": "6",
+        "value": "1087"
+      },
+      {
+        "prizeName": "6",
+        "value": "6619"
+      },
+      {
+        "prizeName": "7",
+        "value": "685"
+      },
+      {
+        "prizeName": "8",
+        "value": "99"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Phú Yên",
+    "date": "2026-07-06",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "197681"
+      },
+      {
+        "prizeName": "1",
+        "value": "93655"
+      },
+      {
+        "prizeName": "2",
+        "value": "83913"
+      },
+      {
+        "prizeName": "3",
+        "value": "09617"
+      },
+      {
+        "prizeName": "3",
+        "value": "65729"
+      },
+      {
+        "prizeName": "4",
+        "value": "73090"
+      },
+      {
+        "prizeName": "4",
+        "value": "97811"
+      },
+      {
+        "prizeName": "4",
+        "value": "95246"
+      },
+      {
+        "prizeName": "4",
+        "value": "32447"
+      },
+      {
+        "prizeName": "4",
+        "value": "04783"
+      },
+      {
+        "prizeName": "4",
+        "value": "42678"
+      },
+      {
+        "prizeName": "4",
+        "value": "41924"
+      },
+      {
+        "prizeName": "5",
+        "value": "1993"
+      },
+      {
+        "prizeName": "6",
+        "value": "9557"
+      },
+      {
+        "prizeName": "6",
+        "value": "2871"
+      },
+      {
+        "prizeName": "6",
+        "value": "6880"
+      },
+      {
+        "prizeName": "7",
+        "value": "033"
+      },
+      {
+        "prizeName": "8",
+        "value": "61"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Huế",
+    "date": "2026-07-06",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "110194"
+      },
+      {
+        "prizeName": "1",
+        "value": "07803"
+      },
+      {
+        "prizeName": "2",
+        "value": "94339"
+      },
+      {
+        "prizeName": "3",
+        "value": "30349"
+      },
+      {
+        "prizeName": "3",
+        "value": "07846"
+      },
+      {
+        "prizeName": "4",
+        "value": "73282"
+      },
+      {
+        "prizeName": "4",
+        "value": "01930"
+      },
+      {
+        "prizeName": "4",
+        "value": "03127"
+      },
+      {
+        "prizeName": "4",
+        "value": "00465"
+      },
+      {
+        "prizeName": "4",
+        "value": "54331"
+      },
+      {
+        "prizeName": "4",
+        "value": "53555"
+      },
+      {
+        "prizeName": "4",
+        "value": "43082"
+      },
+      {
+        "prizeName": "5",
+        "value": "6328"
+      },
+      {
+        "prizeName": "6",
+        "value": "2412"
+      },
+      {
+        "prizeName": "6",
+        "value": "9388"
+      },
+      {
+        "prizeName": "6",
+        "value": "2010"
+      },
+      {
+        "prizeName": "7",
+        "value": "859"
+      },
+      {
+        "prizeName": "8",
+        "value": "73"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Kon Tum",
+    "date": "2026-07-05",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "818561"
+      },
+      {
+        "prizeName": "1",
+        "value": "63266"
+      },
+      {
+        "prizeName": "2",
+        "value": "27516"
+      },
+      {
+        "prizeName": "3",
+        "value": "24711"
+      },
+      {
+        "prizeName": "3",
+        "value": "03455"
+      },
+      {
+        "prizeName": "4",
+        "value": "44809"
+      },
+      {
+        "prizeName": "4",
+        "value": "62389"
+      },
+      {
+        "prizeName": "4",
+        "value": "20237"
+      },
+      {
+        "prizeName": "4",
+        "value": "85660"
+      },
+      {
+        "prizeName": "4",
+        "value": "88080"
+      },
+      {
+        "prizeName": "4",
+        "value": "41758"
+      },
+      {
+        "prizeName": "4",
+        "value": "76453"
+      },
+      {
+        "prizeName": "5",
+        "value": "2274"
+      },
+      {
+        "prizeName": "6",
+        "value": "8007"
+      },
+      {
+        "prizeName": "6",
+        "value": "4225"
+      },
+      {
+        "prizeName": "6",
+        "value": "4950"
+      },
+      {
+        "prizeName": "7",
+        "value": "245"
+      },
+      {
+        "prizeName": "8",
+        "value": "07"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Huế",
+    "date": "2026-07-05",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "318927"
+      },
+      {
+        "prizeName": "1",
+        "value": "48387"
+      },
+      {
+        "prizeName": "2",
+        "value": "22957"
+      },
+      {
+        "prizeName": "3",
+        "value": "41587"
+      },
+      {
+        "prizeName": "3",
+        "value": "19646"
+      },
+      {
+        "prizeName": "4",
+        "value": "60242"
+      },
+      {
+        "prizeName": "4",
+        "value": "17809"
+      },
+      {
+        "prizeName": "4",
+        "value": "19296"
+      },
+      {
+        "prizeName": "4",
+        "value": "79100"
+      },
+      {
+        "prizeName": "4",
+        "value": "46440"
+      },
+      {
+        "prizeName": "4",
+        "value": "02934"
+      },
+      {
+        "prizeName": "4",
+        "value": "03474"
+      },
+      {
+        "prizeName": "5",
+        "value": "7471"
+      },
+      {
+        "prizeName": "6",
+        "value": "7197"
+      },
+      {
+        "prizeName": "6",
+        "value": "5591"
+      },
+      {
+        "prizeName": "6",
+        "value": "4190"
+      },
+      {
+        "prizeName": "7",
+        "value": "390"
+      },
+      {
+        "prizeName": "8",
+        "value": "12"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Khánh Hòa",
+    "date": "2026-07-05",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "326063"
+      },
+      {
+        "prizeName": "1",
+        "value": "33780"
+      },
+      {
+        "prizeName": "2",
+        "value": "90374"
+      },
+      {
+        "prizeName": "3",
+        "value": "74635"
+      },
+      {
+        "prizeName": "3",
+        "value": "07311"
+      },
+      {
+        "prizeName": "4",
+        "value": "41086"
+      },
+      {
+        "prizeName": "4",
+        "value": "01024"
+      },
+      {
+        "prizeName": "4",
+        "value": "13066"
+      },
+      {
+        "prizeName": "4",
+        "value": "39502"
+      },
+      {
+        "prizeName": "4",
+        "value": "99050"
+      },
+      {
+        "prizeName": "4",
+        "value": "54892"
+      },
+      {
+        "prizeName": "4",
+        "value": "42596"
+      },
+      {
+        "prizeName": "5",
+        "value": "8688"
+      },
+      {
+        "prizeName": "6",
+        "value": "7724"
+      },
+      {
+        "prizeName": "6",
+        "value": "3711"
+      },
+      {
+        "prizeName": "6",
+        "value": "5653"
+      },
+      {
+        "prizeName": "7",
+        "value": "964"
+      },
+      {
+        "prizeName": "8",
+        "value": "84"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Đà Nẵng",
+    "date": "2026-07-04",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "912568"
+      },
+      {
+        "prizeName": "1",
+        "value": "81416"
+      },
+      {
+        "prizeName": "2",
+        "value": "06627"
+      },
+      {
+        "prizeName": "3",
+        "value": "79831"
+      },
+      {
+        "prizeName": "3",
+        "value": "78011"
+      },
+      {
+        "prizeName": "4",
+        "value": "87385"
+      },
+      {
+        "prizeName": "4",
+        "value": "58945"
+      },
+      {
+        "prizeName": "4",
+        "value": "65793"
+      },
+      {
+        "prizeName": "4",
+        "value": "12271"
+      },
+      {
+        "prizeName": "4",
+        "value": "61378"
+      },
+      {
+        "prizeName": "4",
+        "value": "09870"
+      },
+      {
+        "prizeName": "4",
+        "value": "53761"
+      },
+      {
+        "prizeName": "5",
+        "value": "9063"
+      },
+      {
+        "prizeName": "6",
+        "value": "6611"
+      },
+      {
+        "prizeName": "6",
+        "value": "9842"
+      },
+      {
+        "prizeName": "6",
+        "value": "2351"
+      },
+      {
+        "prizeName": "7",
+        "value": "285"
+      },
+      {
+        "prizeName": "8",
+        "value": "78"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Quảng Ngãi",
+    "date": "2026-07-04",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "257327"
+      },
+      {
+        "prizeName": "1",
+        "value": "81111"
+      },
+      {
+        "prizeName": "2",
+        "value": "00288"
+      },
+      {
+        "prizeName": "3",
+        "value": "74464"
+      },
+      {
+        "prizeName": "3",
+        "value": "55620"
+      },
+      {
+        "prizeName": "4",
+        "value": "63002"
+      },
+      {
+        "prizeName": "4",
+        "value": "92705"
+      },
+      {
+        "prizeName": "4",
+        "value": "54886"
+      },
+      {
+        "prizeName": "4",
+        "value": "30288"
+      },
+      {
+        "prizeName": "4",
+        "value": "38069"
+      },
+      {
+        "prizeName": "4",
+        "value": "83370"
+      },
+      {
+        "prizeName": "4",
+        "value": "00534"
+      },
+      {
+        "prizeName": "5",
+        "value": "9419"
+      },
+      {
+        "prizeName": "6",
+        "value": "9333"
+      },
+      {
+        "prizeName": "6",
+        "value": "9784"
+      },
+      {
+        "prizeName": "6",
+        "value": "5950"
+      },
+      {
+        "prizeName": "7",
+        "value": "801"
+      },
+      {
+        "prizeName": "8",
+        "value": "56"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Đắk Nông",
+    "date": "2026-07-04",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "475467"
+      },
+      {
+        "prizeName": "1",
+        "value": "56268"
+      },
+      {
+        "prizeName": "2",
+        "value": "49985"
+      },
+      {
+        "prizeName": "3",
+        "value": "09291"
+      },
+      {
+        "prizeName": "3",
+        "value": "20376"
+      },
+      {
+        "prizeName": "4",
+        "value": "51952"
+      },
+      {
+        "prizeName": "4",
+        "value": "32587"
+      },
+      {
+        "prizeName": "4",
+        "value": "72998"
+      },
+      {
+        "prizeName": "4",
+        "value": "32237"
+      },
+      {
+        "prizeName": "4",
+        "value": "52194"
+      },
+      {
+        "prizeName": "4",
+        "value": "01896"
+      },
+      {
+        "prizeName": "4",
+        "value": "93833"
+      },
+      {
+        "prizeName": "5",
+        "value": "5471"
+      },
+      {
+        "prizeName": "6",
+        "value": "5095"
+      },
+      {
+        "prizeName": "6",
+        "value": "7954"
+      },
+      {
+        "prizeName": "6",
+        "value": "4518"
+      },
+      {
+        "prizeName": "7",
+        "value": "732"
+      },
+      {
+        "prizeName": "8",
+        "value": "56"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Gia Lai",
+    "date": "2026-07-03",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "072277"
+      },
+      {
+        "prizeName": "1",
+        "value": "23281"
+      },
+      {
+        "prizeName": "2",
+        "value": "28369"
+      },
+      {
+        "prizeName": "3",
+        "value": "42971"
+      },
+      {
+        "prizeName": "3",
+        "value": "10479"
+      },
+      {
+        "prizeName": "4",
+        "value": "49146"
+      },
+      {
+        "prizeName": "4",
+        "value": "95513"
+      },
+      {
+        "prizeName": "4",
+        "value": "14955"
+      },
+      {
+        "prizeName": "4",
+        "value": "75289"
+      },
+      {
+        "prizeName": "4",
+        "value": "48046"
+      },
+      {
+        "prizeName": "4",
+        "value": "36599"
+      },
+      {
+        "prizeName": "4",
+        "value": "64986"
+      },
+      {
+        "prizeName": "5",
+        "value": "3782"
+      },
+      {
+        "prizeName": "6",
+        "value": "2679"
+      },
+      {
+        "prizeName": "6",
+        "value": "7893"
+      },
+      {
+        "prizeName": "6",
+        "value": "3378"
+      },
+      {
+        "prizeName": "7",
+        "value": "887"
+      },
+      {
+        "prizeName": "8",
+        "value": "66"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Ninh Thuận",
+    "date": "2026-07-03",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "364600"
+      },
+      {
+        "prizeName": "1",
+        "value": "82731"
+      },
+      {
+        "prizeName": "2",
+        "value": "49705"
+      },
+      {
+        "prizeName": "3",
+        "value": "27854"
+      },
+      {
+        "prizeName": "3",
+        "value": "71139"
+      },
+      {
+        "prizeName": "4",
+        "value": "77560"
+      },
+      {
+        "prizeName": "4",
+        "value": "09660"
+      },
+      {
+        "prizeName": "4",
+        "value": "84145"
+      },
+      {
+        "prizeName": "4",
+        "value": "51169"
+      },
+      {
+        "prizeName": "4",
+        "value": "90263"
+      },
+      {
+        "prizeName": "4",
+        "value": "91173"
+      },
+      {
+        "prizeName": "4",
+        "value": "19529"
+      },
+      {
+        "prizeName": "5",
+        "value": "4301"
+      },
+      {
+        "prizeName": "6",
+        "value": "0618"
+      },
+      {
+        "prizeName": "6",
+        "value": "5735"
+      },
+      {
+        "prizeName": "6",
+        "value": "6554"
+      },
+      {
+        "prizeName": "7",
+        "value": "554"
+      },
+      {
+        "prizeName": "8",
+        "value": "61"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Bình Định",
+    "date": "2026-07-02",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "709529"
+      },
+      {
+        "prizeName": "1",
+        "value": "23293"
+      },
+      {
+        "prizeName": "2",
+        "value": "20314"
+      },
+      {
+        "prizeName": "3",
+        "value": "29187"
+      },
+      {
+        "prizeName": "3",
+        "value": "69886"
+      },
+      {
+        "prizeName": "4",
+        "value": "44223"
+      },
+      {
+        "prizeName": "4",
+        "value": "52165"
+      },
+      {
+        "prizeName": "4",
+        "value": "18668"
+      },
+      {
+        "prizeName": "4",
+        "value": "87065"
+      },
+      {
+        "prizeName": "4",
+        "value": "38065"
+      },
+      {
+        "prizeName": "4",
+        "value": "06382"
+      },
+      {
+        "prizeName": "4",
+        "value": "82526"
+      },
+      {
+        "prizeName": "5",
+        "value": "3837"
+      },
+      {
+        "prizeName": "6",
+        "value": "5385"
+      },
+      {
+        "prizeName": "6",
+        "value": "8150"
+      },
+      {
+        "prizeName": "6",
+        "value": "8926"
+      },
+      {
+        "prizeName": "7",
+        "value": "412"
+      },
+      {
+        "prizeName": "8",
+        "value": "78"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Quảng Trị",
+    "date": "2026-07-02",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "469855"
+      },
+      {
+        "prizeName": "1",
+        "value": "49940"
+      },
+      {
+        "prizeName": "2",
+        "value": "60820"
+      },
+      {
+        "prizeName": "3",
+        "value": "32658"
+      },
+      {
+        "prizeName": "3",
+        "value": "48176"
+      },
+      {
+        "prizeName": "4",
+        "value": "92200"
+      },
+      {
+        "prizeName": "4",
+        "value": "09317"
+      },
+      {
+        "prizeName": "4",
+        "value": "22048"
+      },
+      {
+        "prizeName": "4",
+        "value": "96892"
+      },
+      {
+        "prizeName": "4",
+        "value": "71675"
+      },
+      {
+        "prizeName": "4",
+        "value": "12402"
+      },
+      {
+        "prizeName": "4",
+        "value": "48625"
+      },
+      {
+        "prizeName": "5",
+        "value": "4626"
+      },
+      {
+        "prizeName": "6",
+        "value": "4990"
+      },
+      {
+        "prizeName": "6",
+        "value": "0341"
+      },
+      {
+        "prizeName": "6",
+        "value": "0124"
+      },
+      {
+        "prizeName": "7",
+        "value": "095"
+      },
+      {
+        "prizeName": "8",
+        "value": "52"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Quảng Bình",
+    "date": "2026-07-02",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "702668"
+      },
+      {
+        "prizeName": "1",
+        "value": "88873"
+      },
+      {
+        "prizeName": "2",
+        "value": "97722"
+      },
+      {
+        "prizeName": "3",
+        "value": "96109"
+      },
+      {
+        "prizeName": "3",
+        "value": "92468"
+      },
+      {
+        "prizeName": "4",
+        "value": "18939"
+      },
+      {
+        "prizeName": "4",
+        "value": "02341"
+      },
+      {
+        "prizeName": "4",
+        "value": "42261"
+      },
+      {
+        "prizeName": "4",
+        "value": "20826"
+      },
+      {
+        "prizeName": "4",
+        "value": "55653"
+      },
+      {
+        "prizeName": "4",
+        "value": "16335"
+      },
+      {
+        "prizeName": "4",
+        "value": "58015"
+      },
+      {
+        "prizeName": "5",
+        "value": "0173"
+      },
+      {
+        "prizeName": "6",
+        "value": "3437"
+      },
+      {
+        "prizeName": "6",
+        "value": "5069"
+      },
+      {
+        "prizeName": "6",
+        "value": "0924"
+      },
+      {
+        "prizeName": "7",
+        "value": "086"
+      },
+      {
+        "prizeName": "8",
+        "value": "10"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Đà Nẵng",
+    "date": "2026-07-01",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "310566"
+      },
+      {
+        "prizeName": "1",
+        "value": "96472"
+      },
+      {
+        "prizeName": "2",
+        "value": "89841"
+      },
+      {
+        "prizeName": "3",
+        "value": "23603"
+      },
+      {
+        "prizeName": "3",
+        "value": "40021"
+      },
+      {
+        "prizeName": "4",
+        "value": "45967"
+      },
+      {
+        "prizeName": "4",
+        "value": "30572"
+      },
+      {
+        "prizeName": "4",
+        "value": "92576"
+      },
+      {
+        "prizeName": "4",
+        "value": "33867"
+      },
+      {
+        "prizeName": "4",
+        "value": "87781"
+      },
+      {
+        "prizeName": "4",
+        "value": "70350"
+      },
+      {
+        "prizeName": "4",
+        "value": "73249"
+      },
+      {
+        "prizeName": "5",
+        "value": "4840"
+      },
+      {
+        "prizeName": "6",
+        "value": "5821"
+      },
+      {
+        "prizeName": "6",
+        "value": "3111"
+      },
+      {
+        "prizeName": "6",
+        "value": "1127"
+      },
+      {
+        "prizeName": "7",
+        "value": "204"
+      },
+      {
+        "prizeName": "8",
+        "value": "21"
+      }
+    ]
+  },
+  {
+    "region": "MT",
+    "province": "Khánh Hòa",
+    "date": "2026-07-01",
+    "prizes": [
+      {
+        "prizeName": "DB",
+        "value": "835168"
+      },
+      {
+        "prizeName": "1",
+        "value": "51255"
+      },
+      {
+        "prizeName": "2",
+        "value": "43844"
+      },
+      {
+        "prizeName": "3",
+        "value": "49671"
+      },
+      {
+        "prizeName": "3",
+        "value": "03438"
+      },
+      {
+        "prizeName": "4",
+        "value": "99320"
+      },
+      {
+        "prizeName": "4",
+        "value": "19254"
+      },
+      {
+        "prizeName": "4",
+        "value": "37559"
+      },
+      {
+        "prizeName": "4",
+        "value": "27469"
+      },
+      {
+        "prizeName": "4",
+        "value": "30568"
+      },
+      {
+        "prizeName": "4",
+        "value": "09735"
+      },
+      {
+        "prizeName": "4",
+        "value": "58095"
+      },
+      {
+        "prizeName": "5",
+        "value": "0837"
+      },
+      {
+        "prizeName": "6",
+        "value": "1578"
+      },
+      {
+        "prizeName": "6",
+        "value": "6872"
+      },
+      {
+        "prizeName": "6",
+        "value": "1946"
+      },
+      {
+        "prizeName": "7",
+        "value": "495"
+      },
+      {
+        "prizeName": "8",
+        "value": "01"
+      }
+    ]
+  }
+]
