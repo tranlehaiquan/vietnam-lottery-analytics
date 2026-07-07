@@ -41,15 +41,17 @@ export function KepSumsPage() {
   const province = searchParams.province || '';
   const startDate = searchParams.startDate || '';
   const endDate = searchParams.endDate || '';
+  const prizeNames = searchParams.prizeNames || '';
 
   const { data: analytics, isLoading } = useQuery<AnalyticsData>({
-    queryKey: ['analytics', { region, province, startDate, endDate }],
+    queryKey: ['analytics', { region, province, startDate, endDate, prizeNames }],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (region) params.append('region', region);
       if (province) params.append('province', province);
       if (startDate) params.append('startDate', startDate);
       if (endDate) params.append('endDate', endDate);
+      if (prizeNames) params.append('prizeNames', prizeNames);
 
       const res = await fetch(`/api/analytics?${params.toString()}`);
       if (!res.ok) throw new Error('Failed to fetch analytics');

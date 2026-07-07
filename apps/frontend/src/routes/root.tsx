@@ -12,7 +12,9 @@ import {
   Layers,
   Database,
   SlidersHorizontal,
-  ChevronDown
+  ChevronDown,
+  Check,
+  X
 } from 'lucide-react';
 
 interface ProvinceItem {
@@ -36,9 +38,11 @@ export function RootLayout() {
   const province = searchParams.province || '';
   const startDate = searchParams.startDate || '';
   const endDate = searchParams.endDate || '';
+  const prizeNames = searchParams.prizeNames ? searchParams.prizeNames.split(',') : [];
 
   // Dynamic Options (Filtered locally based on current region)
   const [provinces, setProvinces] = useState<ProvinceItem[]>([]);
+  const [prizeNameDropdownOpen, setPrizeNameDropdownOpen] = useState(false);
 
   // Fetch all provinces from DB
   const { data: provincesList = [] } = useQuery<ProvinceItem[]>({
@@ -58,6 +62,25 @@ export function RootLayout() {
       setProvinces((provincesList as ProvinceItem[]).filter((p: ProvinceItem) => p.region === region));
     }
   }, [region, provincesList]);
+
+  // Fetch available prize names based on region
+  const { data: availablePrizes = [] } = useQuery<string[]>({
+    queryKey: ['prizes', region],
+    queryFn: async () => {
+      const url = region ? `/api/prizes?region=${region}` : '/api/prizes';
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Failed to fetch prizes');
+      return res.json() as Promise<string[]>;
+    }
+  });
+
+  const togglePrizeName = (prize: string) => {
+    const nextPrizes = prizeNames.includes(prize) 
+      ? prizeNames.filter(p => p !== prize)
+      : [...prizeNames, prize];
+    
+    updateFilters({ prizeNames: nextPrizes.length > 0 ? nextPrizes.join(',') : undefined });
+  };
 
   const updateFilters = (updates: Record<string, string | undefined>) => {
     navigate({
@@ -210,6 +233,67 @@ export function RootLayout() {
                 </select>
                 <ChevronDown size={14} className="absolute right-3 top-3 text-text-secondary pointer-events-none" />
               </div>
+            </div>
+
+            {/* Prize Name Selector */}
+            <div className="flex flex-col gap-2">
+              <label className="text-xs text-text-secondary font-semibold">Target Prizes</label>
+              <div className="relative">
+                <div 
+                  className="w-full bg-black/40 border border-white/5 hover:border-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm transition-all duration-200 cursor-pointer flex justify-between items-center"
+                  onClick={() => setPrizeNameDropdownOpen(!prizeNameDropdownOpen)}
+                >
+                  <span className="truncate">
+                    {prizeNames.length === 0 
+                      ? 'All Prizes' 
+                      : `${prizeNames.length} prize${prizeNames.length > 1 ? 's' : ''} selected`}
+                  </span>
+                  <ChevronDown size={14} className="text-text-secondary" />
+                </div>
+                
+                {prizeNameDropdownOpen && (
+                  <div className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto bg-bg-dark border border-white/10 rounded-lg shadow-2xl shadow-black/80 flex flex-col p-2 gap-1 animate-fadeIn">
+                    {availablePrizes.length === 0 ? (
+                      <div className="px-2 py-2 text-xs text-text-secondary text-center">No prizes found</div>
+                    ) : (
+                      availablePrizes.map((prize, idx) => {
+                        const isSelected = prizeNames.includes(prize);
+                        return (
+                          <div 
+                            key={idx}
+                            onClick={() => togglePrizeName(prize)}
+                            className="flex items-center gap-3 px-2 py-1.5 rounded-md hover:bg-white/5 cursor-pointer transition-colors"
+                          >
+                            <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center transition-colors ${isSelected ? 'bg-neon-cyan border-neon-cyan' : 'border-white/20 bg-transparent'}`}>
+                              {isSelected && <Check size={12} className="text-bg-dark font-bold" />}
+                            </div>
+                            <span className="text-sm font-medium">{prize}</span>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </div>
+              
+              {/* Selected Pills */}
+              {prizeNames.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-1">
+                  {prizeNames.map(prize => (
+                    <span 
+                      key={prize} 
+                      className="inline-flex items-center gap-1 px-2 py-1 bg-neon-cyan/10 text-neon-cyan text-[10px] font-bold rounded-md border border-neon-cyan/20"
+                    >
+                      {prize}
+                      <X 
+                        size={12} 
+                        className="cursor-pointer hover:text-white" 
+                        onClick={() => togglePrizeName(prize)} 
+                      />
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Date Filters */}

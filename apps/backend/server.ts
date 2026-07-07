@@ -3,7 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { getDatabase } from './db.ts';
 import { crawlRange } from './crawler.ts';
-import { getProvinces, computeAnalytics } from './analytics.ts';
+import { getProvinces, computeAnalytics, getPrizeNames } from './analytics.ts';
 
 dotenv.config();
 
@@ -41,6 +41,7 @@ interface AnalyticsQuery {
   province?: string;
   startDate?: string;
   endDate?: string;
+  prizeNames?: string;
 }
 
 interface DrawingRow {
@@ -88,6 +89,18 @@ app.get('/api/provinces', (_req: Request, res: Response) => {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     res.status(500).json({ error: 'Failed to retrieve provinces', details: message });
+  }
+});
+
+// Prizes endpoint
+app.get('/api/prizes', (req: Request, res: Response) => {
+  const { region } = req.query;
+  try {
+    const list = getPrizeNames(region as string | undefined);
+    res.json(list);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    res.status(500).json({ error: 'Failed to retrieve prizes', details: message });
   }
 });
 
@@ -170,10 +183,17 @@ app.get('/api/results', (req: Request<object, object, object, ResultsQuery>, res
 
 // Analytics endpoint
 app.get('/api/analytics', (req: Request<object, object, object, AnalyticsQuery>, res: Response) => {
-  const { region, province, startDate, endDate } = req.query;
+  const { region, province, startDate, endDate, prizeNames } = req.query;
 
   try {
-    const stats = computeAnalytics({ region, province, startDate, endDate });
+    const parsedPrizeNames = prizeNames ? prizeNames.split(',').map(s => s.trim()).filter(Boolean) : undefined;
+    const stats = computeAnalytics({ 
+      region, 
+      province, 
+      startDate, 
+      endDate, 
+      prizeNames: parsedPrizeNames 
+    });
     res.json(stats);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);

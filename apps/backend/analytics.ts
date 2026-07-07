@@ -7,6 +7,7 @@ interface AnalyticsFilter {
   province?: string;
   startDate?: string;
   endDate?: string;
+  prizeNames?: string[];
 }
 
 interface ProvinceRow {
@@ -69,7 +70,23 @@ export function getProvinces(): ProvinceRow[] {
   return query.all() as ProvinceRow[];
 }
 
-export function computeAnalytics({ region, province, startDate, endDate }: AnalyticsFilter): AnalyticsResult {
+export function getPrizeNames(region?: string): string[] {
+  const db = getDatabase();
+  let sql = 'SELECT DISTINCT r.prize_name FROM prize_results r';
+  const params: string[] = [];
+
+  if (region) {
+    sql += ' JOIN drawings d ON r.drawing_id = d.id WHERE d.region = ?';
+    params.push(region);
+  }
+  
+  sql += ' ORDER BY r.prize_name';
+  const query = db.prepare(sql);
+  const rows = query.all(...params) as { prize_name: string }[];
+  return rows.map(r => r.prize_name);
+}
+
+export function computeAnalytics({ region, province, startDate, endDate, prizeNames }: AnalyticsFilter): AnalyticsResult {
   const db = getDatabase();
 
   // Build dynamic query
@@ -96,6 +113,10 @@ export function computeAnalytics({ region, province, startDate, endDate }: Analy
   if (endDate) {
     sql += ' AND d.date <= ?';
     params.push(endDate);
+  }
+  if (prizeNames && prizeNames.length > 0) {
+    sql += ` AND r.prize_name IN (${prizeNames.map(() => '?').join(',')})`;
+    params.push(...prizeNames);
   }
 
   // Sort chronologically (newest first for gap calculation)
