@@ -1,0 +1,47 @@
+node_modules
+apps/*/node_modules
+packages/*/node_modules
+
+# Build outputs
+dist
+build
+*.tsbuildinfo
+
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Environment files (except what we explicitly copy)
+.env.local
+.env.*.local
+
+# Database (we use volume instead)
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Misc
+README.md
+LICENSE
+*.md

@@ -5,8 +5,9 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Database path
-const dbPath = path.join(__dirname, 'lottery.db');
+// Database path (supports DATA_DIR env var for Docker volumes)
+const dbDir = process.env.DATA_DIR || __dirname;
+const dbPath = path.join(dbDir, 'lottery.db');
 const db = new DatabaseSync(dbPath);
 
 // Initialize tables

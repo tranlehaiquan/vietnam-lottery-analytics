@@ -1,6 +1,7 @@
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import rateLimit from 'express-rate-limit';
 import { getDatabase } from './db.ts';
 import { crawlRange } from './crawler.ts';
 import { getProvinces, computeAnalytics, getPrizeNames } from './analytics.ts';
@@ -12,6 +13,27 @@ const PORT = process.env.PORT || 5001;
 
 app.use(cors());
 app.use(express.json());
+
+// Global rate limiter: 100 requests per minute per IP
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again later.' }
+});
+
+// Stricter limiter for expensive crawl operations: 3 requests per 10 minutes per IP
+const crawlLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 3,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many crawl requests. Please wait before retrying.' }
+});
+
+// Apply global limiter to all /api routes
+app.use('/api', apiLimiter);
 
 // Log requests
 app.use((req: Request, _res: Response, next: NextFunction) => {
@@ -57,7 +79,7 @@ interface PrizeRow {
 }
 
 // Crawl trigger endpoint
-app.post('/api/crawl', async (req: Request<object, object, CrawlRequestBody>, res: Response) => {
+app.post('/api/crawl', crawlLimiter, async (req: Request<object, object, CrawlRequestBody>, res: Response) => {
   const { region, days, override } = req.body;
   if (!region) {
     res.status(400).json({ error: 'Region parameter is required' });

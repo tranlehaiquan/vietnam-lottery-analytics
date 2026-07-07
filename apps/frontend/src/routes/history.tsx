@@ -69,23 +69,36 @@ export function HistoryPage() {
 
   const renderPrizes = (prizes: Prize[]): React.ReactNode => {
     if (!prizes || prizes.length === 0) return null;
+    // Group prizes by prize_name, merging all values into a single group
+    const grouped = prizes.reduce<Record<string, string[]>>((acc, p) => {
+      const vals = p.value.trim().split(/\s+/).filter(Boolean);
+      if (!acc[p.prize_name]) acc[p.prize_name] = [];
+      acc[p.prize_name].push(...vals);
+      return acc;
+    }, {});
+    // Sort: DB first, then numeric ascending
+    const orderedNames = Object.keys(grouped).sort((a, b) => {
+      if (a === 'DB') return -1;
+      if (b === 'DB') return 1;
+      return parseInt(a, 10) - parseInt(b, 10);
+    });
     return (
-      <div className="flex flex-col gap-2 py-1">
-        {prizes.map((p, idx) => {
-          const vals = p.value.trim().split(/\s+/);
+      <div className="flex flex-col divide-y divide-white/[0.04]">
+        {orderedNames.map((prizeName, idx) => {
+          const vals = grouped[prizeName];
           return (
-            <div key={idx} className="flex justify-between items-center py-1.5 border-b border-white/[0.04] last:border-0 text-xs">
-              <span className="text-text-secondary font-semibold min-w-[70px]">
-                {p.prize_name === 'DB' ? t('Đặc Biệt') : `${t('Giải')} ${p.prize_name}`}
+            <div key={idx} className="flex items-center py-2.5 min-h-[36px] first:pt-0 last:pb-0 text-xs">
+              <span className="text-text-secondary font-semibold w-[70px] shrink-0">
+                {prizeName === 'DB' ? t('Đặc Biệt') : `${t('Giải')} ${prizeName}`}
               </span>
-              <div className="flex flex-wrap gap-1.5 justify-end max-w-[220px]">
+              <div className="flex flex-1 flex-wrap gap-1.5 justify-center">
                 {vals.map((v, vidx) => (
                   <span 
                     key={vidx} 
                     className={`font-mono font-bold tracking-wider text-xs ${
-                      p.prize_name === 'DB' 
+                      prizeName === 'DB' 
                         ? 'text-neon-pink text-glow-pink text-sm' 
-                        : p.prize_name === '1' 
+                        : prizeName === '1' 
                           ? 'text-neon-gold text-glow-gold' 
                           : 'text-neon-cyan text-glow-cyan'
                     }`}
