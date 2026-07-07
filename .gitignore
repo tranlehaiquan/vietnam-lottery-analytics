@@ -3,5 +3,6 @@ dist
 build
 .cache
 *.db
+!apps/backend/lottery.db
 *.log
 .env

@@ -1,0 +1,54 @@
+name: Daily Lottery Crawl
+
+on:
+  schedule:
+    # Runs at 13:30 UTC = 20:30 Vietnam time (UTC+7)
+    # Lottery results are typically published by 18:15 (MB) / 16:15 (MN, MT)
+    - cron: '30 13 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Number of days to crawl'
+        required: false
+        default: '7'
+        type: string
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Crawl lottery data (all regions)
+        run: |
+          cd apps/backend
+          pnpm crawl all ${{ github.event.inputs.days || '7' }}
+
+      - name: Commit and push updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add apps/backend/lottery.db
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: daily lottery data crawl [$(date +%Y-%m-%d)]"
+            git push
+          fi

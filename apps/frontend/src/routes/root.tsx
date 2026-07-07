@@ -161,7 +161,6 @@ export function RootLayout() {
             { to: '/logan', label: t('tab_logan'), icon: AlertCircle },
             { to: '/kepsum', label: t('tab_kepsum'), icon: Layers },
             { to: '/history', label: t('tab_history'), icon: Calendar },
-            { to: '/admin', label: t('tab_admin', { defaultValue: 'Admin' }), icon: Database },
           ].map((tab) => {
             const Icon = tab.icon;
             return (
