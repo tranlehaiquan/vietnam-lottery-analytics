@@ -1,12 +1,75 @@
-import { getDatabase } from './db.js';
+import { getDatabase } from './db.ts';
 
-export function getProvinces() {
-  const db = getDatabase();
-  const query = db.prepare('SELECT DISTINCT region, province FROM drawings ORDER BY region, province');
-  return query.all();
+// --- Types ---
+
+interface AnalyticsFilter {
+  region?: string;
+  province?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
-export function computeAnalytics({ region, province, startDate, endDate }) {
+interface ProvinceRow {
+  region: string;
+  province: string;
+}
+
+interface ResultRow {
+  drawing_id: number;
+  region: string;
+  province: string;
+  date: string;
+  prize_name: string;
+  value: string;
+}
+
+interface DrawingEntry {
+  id: number;
+  date: string;
+  region: string;
+  province: string;
+  tails: string[];
+}
+
+interface NumberStat {
+  number: string;
+  count: number;
+  percent: number;
+  gap: number;
+  isKep: boolean;
+  sum: number;
+}
+
+interface DigitStat {
+  digit: string;
+  count: number;
+  percent: number;
+}
+
+interface SumStat {
+  sum: number;
+  count: number;
+  percent: number;
+}
+
+export interface AnalyticsResult {
+  totalDrawings: number;
+  totalTailsCount: number;
+  numberStats: NumberStat[];
+  headStats: DigitStat[];
+  tailStats: DigitStat[];
+  sumStats: SumStat[];
+  kepStats: NumberStat[];
+  ganStats: NumberStat[];
+}
+
+export function getProvinces(): ProvinceRow[] {
+  const db = getDatabase();
+  const query = db.prepare('SELECT DISTINCT region, province FROM drawings ORDER BY region, province');
+  return query.all() as ProvinceRow[];
+}
+
+export function computeAnalytics({ region, province, startDate, endDate }: AnalyticsFilter): AnalyticsResult {
   const db = getDatabase();
 
   // Build dynamic query
@@ -16,7 +79,7 @@ export function computeAnalytics({ region, province, startDate, endDate }) {
     JOIN prize_results r ON d.id = r.drawing_id
     WHERE 1=1
   `;
-  const params = [];
+  const params: string[] = [];
 
   if (region) {
     sql += ' AND d.region = ?';
@@ -38,10 +101,10 @@ export function computeAnalytics({ region, province, startDate, endDate }) {
   // Sort chronologically (newest first for gap calculation)
   sql += ' ORDER BY d.date DESC, d.id DESC';
 
-  const rows = db.prepare(sql).all(...params);
+  const rows = db.prepare(sql).all(...params) as ResultRow[];
 
   // Group by drawing to compute drawing-level statistics and chronological order
-  const drawingsMap = new Map();
+  const drawingsMap = new Map<number, DrawingEntry>();
   for (const row of rows) {
     if (!drawingsMap.has(row.drawing_id)) {
       drawingsMap.set(row.drawing_id, {
@@ -54,7 +117,7 @@ export function computeAnalytics({ region, province, startDate, endDate }) {
     }
     const tail = row.value.slice(-2); // Get the 2-digit tail
     if (tail.length === 2 && /^\d+$/.test(tail)) {
-      drawingsMap.get(row.drawing_id).tails.push(tail);
+      drawingsMap.get(row.drawing_id)!.tails.push(tail);
     }
   }
 
@@ -67,11 +130,11 @@ export function computeAnalytics({ region, province, startDate, endDate }) {
   let totalTailsCount = 0;
 
   // Initialize statistics maps
-  const frequencies = {}; // 00-99 -> count
-  const headFrequencies = {}; // 0-9 -> count
-  const tailFrequencies = {}; // 0-9 -> count
-  const sumFrequencies = {}; // 0-9 -> count
-  const gaps = {}; // 00-99 -> gap (drawings since last appearance)
+  const frequencies: Record<string, number> = {};
+  const headFrequencies: Record<string, number> = {};
+  const tailFrequencies: Record<string, number> = {};
+  const sumFrequencies: Record<string, number> = {};
+  const gaps: Record<string, number> = {};
 
   // Initialize lists
   for (let i = 0; i < 100; i++) {
@@ -87,11 +150,8 @@ export function computeAnalytics({ region, province, startDate, endDate }) {
   }
 
   // Chronological traversal to count frequencies and calculate gaps
-  // Since drawings is sorted newest-first:
-  // Index 0 is the latest drawing.
-  // The first time we encounter a number `XX` at drawings index `k`, its current gap is `k`.
   drawings.forEach((drawing, index) => {
-    const seenInDrawing = new Set();
+    const seenInDrawing = new Set<string>();
     
     drawing.tails.forEach(tail => {
       totalTailsCount++;
@@ -115,7 +175,7 @@ export function computeAnalytics({ region, province, startDate, endDate }) {
     // Calculate gap for numbers seen in this drawing
     seenInDrawing.forEach(tail => {
       if (gaps[tail] === -1) {
-        gaps[tail] = index; // Gap in terms of number of drawings
+        gaps[tail] = index;
       }
     });
   });
@@ -129,7 +189,7 @@ export function computeAnalytics({ region, province, startDate, endDate }) {
   }
 
   // Format response data
-  const numberStats = [];
+  const numberStats: NumberStat[] = [];
   for (let i = 0; i < 100; i++) {
     const numStr = String(i).padStart(2, '0');
     const count = frequencies[numStr];
@@ -147,19 +207,19 @@ export function computeAnalytics({ region, province, startDate, endDate }) {
     });
   }
 
-  const headStats = Object.keys(headFrequencies).map(digit => ({
+  const headStats: DigitStat[] = Object.keys(headFrequencies).map(digit => ({
     digit,
     count: headFrequencies[digit],
     percent: totalTailsCount > 0 ? parseFloat(((headFrequencies[digit] / totalTailsCount) * 100).toFixed(3)) : 0
   }));
 
-  const tailStats = Object.keys(tailFrequencies).map(digit => ({
+  const tailStats: DigitStat[] = Object.keys(tailFrequencies).map(digit => ({
     digit,
     count: tailFrequencies[digit],
     percent: totalTailsCount > 0 ? parseFloat(((tailFrequencies[digit] / totalTailsCount) * 100).toFixed(3)) : 0
   }));
 
-  const sumStats = Object.keys(sumFrequencies).map(sum => ({
+  const sumStats: SumStat[] = Object.keys(sumFrequencies).map(sum => ({
     sum: parseInt(sum),
     count: sumFrequencies[sum],
     percent: totalTailsCount > 0 ? parseFloat(((sumFrequencies[sum] / totalTailsCount) * 100).toFixed(3)) : 0
@@ -174,11 +234,11 @@ export function computeAnalytics({ region, province, startDate, endDate }) {
   return {
     totalDrawings,
     totalTailsCount,
-    numberStats, // 00-99
-    headStats,   // 0-9 heads
-    tailStats,   // 0-9 tails
-    sumStats,    // 0-9 sums
-    kepStats,    // double numbers
-    ganStats     // sorted by gap
+    numberStats,
+    headStats,
+    tailStats,
+    sumStats,
+    kepStats,
+    ganStats
   };
 }

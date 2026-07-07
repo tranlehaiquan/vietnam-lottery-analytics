@@ -1,7 +1,17 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-const resources = {
+interface TranslationResource {
+  [key: string]: string;
+}
+
+interface Resources {
+  [lang: string]: {
+    translation: TranslationResource;
+  };
+}
+
+const resources: Resources = {
   en: {
     translation: {
       // Header & Navigation

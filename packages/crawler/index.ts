@@ -8,12 +8,46 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const defaultCacheDir = path.join(__dirname, '.cache');
 
+// --- Types ---
+
+export interface Prize {
+  prizeName: string;
+  value: string;
+}
+
+export interface Drawing {
+  region: string;
+  province: string;
+  date: string;
+  prizes: Prize[];
+}
+
+export interface CrawlOptions {
+  override?: boolean;
+  cacheDir?: string;
+}
+
+interface RegionConfig {
+  code: string;
+  path: string;
+  label: string;
+}
+
+// --- Constants ---
+
+const REGION_MAP: Record<string, RegionConfig> = {
+  'mien-bac': { code: 'MB', path: 'mien-bac', label: 'Miền Bắc' },
+  'mien-nam': { code: 'MN', path: 'mien-nam', label: 'Miền Nam' },
+  'mien-trung': { code: 'MT', path: 'mien-trung', label: 'Miền Trung' }
+};
+
+// --- Helpers ---
+
 // Convert date format from dd/mm/yyyy or dd-mm-yyyy to yyyy-mm-dd
-export function formatDateToSql(dateStr) {
+export function formatDateToSql(dateStr: string): string {
   const clean = dateStr.trim();
   const parts = clean.split(/[-/]/);
   if (parts.length === 3) {
-    // Pad with leading zeros if needed
     const day = parts[0].padStart(2, '0');
     const month = parts[1].padStart(2, '0');
     const year = parts[2];
@@ -23,21 +57,16 @@ export function formatDateToSql(dateStr) {
 }
 
 // Convert date from Date object to dd-mm-yyyy for URL path
-export function formatDateForUrl(dateObj) {
+export function formatDateForUrl(dateObj: Date): string {
   const day = String(dateObj.getDate()).padStart(2, '0');
   const month = String(dateObj.getMonth() + 1).padStart(2, '0');
   const year = dateObj.getFullYear();
   return `${day}-${month}-${year}`;
 }
 
-const REGION_MAP = {
-  'mien-bac': { code: 'MB', path: 'mien-bac', label: 'Miền Bắc' },
-  'mien-nam': { code: 'MN', path: 'mien-nam', label: 'Miền Nam' },
-  'mien-trung': { code: 'MT', path: 'mien-trung', label: 'Miền Trung' }
-};
+// --- Internal fetch & parse ---
 
-// Internal function to perform raw HTML fetch and parse operation
-async function fetchAndParseDate(regionKey, dateStr) {
+async function fetchAndParseDate(regionKey: string, dateStr: string): Promise<Drawing[]> {
   const regionConfig = REGION_MAP[regionKey];
   if (!regionConfig) {
     throw new Error(`Invalid region: ${regionKey}`);
@@ -46,7 +75,7 @@ async function fetchAndParseDate(regionKey, dateStr) {
   const url = `https://www.minhngoc.net.vn/ket-qua-xo-so/${regionConfig.path}/${dateStr}.html`;
   console.log(`[Crawler] Fetching URL from Web: ${url}`);
 
-  const { data } = await axios.get(url, {
+  const { data } = await axios.get<string>(url, {
     headers: {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
       'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
@@ -57,16 +86,16 @@ async function fetchAndParseDate(regionKey, dateStr) {
 
   const $ = cheerio.load(data);
   const boxes = $('.box_kqxs');
-  const drawings = [];
+  const drawings: Drawing[] = [];
 
-  boxes.each((idx, element) => {
+  boxes.each((_idx, element) => {
     const box = $(element);
     
     // Extract title/date
     const titleLink = box.find('.top .title a').last();
-    const rawDateStr = titleLink.text().trim(); // should be in format dd/mm/yyyy
+    const rawDateStr = titleLink.text().trim();
     if (!rawDateStr || !/\d{2}[-/]\d{2}[-/]\d{4}/.test(rawDateStr)) {
-      return; // skip invalid boxes
+      return;
     }
 
     const sqlDate = formatDateToSql(rawDateStr);
@@ -83,8 +112,8 @@ async function fetchAndParseDate(regionKey, dateStr) {
       const table = box.find('table.bkqtinhmienbac');
       if (table.length === 0) return;
 
-      const prizes = [];
-      const prizeClasses = {
+      const prizes: Prize[] = [];
+      const prizeClasses: Record<string, string> = {
         'DB': '.giaidb',
         '1': '.giai1',
         '2': '.giai2',
@@ -121,10 +150,10 @@ async function fetchAndParseDate(regionKey, dateStr) {
         const provName = provTable.find('.tinh a').text().trim() || provTable.find('.tinh').text().trim();
         if (!provName) return;
 
-        const prizes = [];
+        const prizes: Prize[] = [];
         const prizeList = ['DB', '1', '2', '3', '4', '5', '6', '7', '8'];
         prizeList.forEach(prizeName => {
-          let className = prizeName === 'DB' ? 'giaidb' : `giai${prizeName}`;
+          const className = prizeName === 'DB' ? 'giaidb' : `giai${prizeName}`;
           const cell = provTable.find(`.${className}`);
           cell.find('div').each((_, div) => {
             const num = $(div).text().trim();
@@ -147,8 +176,10 @@ async function fetchAndParseDate(regionKey, dateStr) {
   return drawings;
 }
 
-// Public function that handles caching
-export async function crawlDate(regionKey, dateStr, options = {}) {
+// --- Public API ---
+
+// Crawl a single date with file-based caching
+export async function crawlDate(regionKey: string, dateStr: string, options: CrawlOptions = {}): Promise<Drawing[]> {
   const override = options.override === true;
   const cacheDir = options.cacheDir || defaultCacheDir;
   
@@ -161,10 +192,11 @@ export async function crawlDate(regionKey, dateStr, options = {}) {
       if (fs.existsSync(cacheFilePath)) {
         console.log(`[Crawler] Cache HIT for ${regionKey} / ${dateStr}`);
         const cachedData = fs.readFileSync(cacheFilePath, 'utf8');
-        return JSON.parse(cachedData);
+        return JSON.parse(cachedData) as Drawing[];
       }
-    } catch (err) {
-      console.warn(`[Crawler] Failed to read cache: ${err.message}`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn(`[Crawler] Failed to read cache: ${message}`);
     }
   }
 
@@ -179,28 +211,35 @@ export async function crawlDate(regionKey, dateStr, options = {}) {
       }
       fs.writeFileSync(cacheFilePath, JSON.stringify(drawings, null, 2), 'utf8');
       console.log(`[Crawler] Cached ${drawings.length} drawings locally to ${cacheKey}`);
-    } catch (err) {
-      console.warn(`[Crawler] Failed to write cache: ${err.message}`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn(`[Crawler] Failed to write cache: ${message}`);
     }
 
     return drawings;
-  } catch (error) {
-    console.error(`[Crawler] Error crawling region ${regionKey} for date ${dateStr}:`, error.message);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[Crawler] Error crawling region ${regionKey} for date ${dateStr}:`, message);
     throw error;
   }
 }
 
 // Crawl historical range (date range) with caching options
-export async function crawlRange(regionKey, daysCount = 100, onBatchSuccess = null, options = {}) {
+export async function crawlRange(
+  regionKey: string,
+  daysCount: number = 100,
+  onBatchSuccess: ((drawings: Drawing[]) => void) | null = null,
+  options: CrawlOptions = {}
+): Promise<Drawing[]> {
   const regionConfig = REGION_MAP[regionKey];
   if (!regionConfig) {
     throw new Error(`Invalid region: ${regionKey}`);
   }
 
   console.log(`[Crawler] Starting crawl for region ${regionKey} spanning past ${daysCount} days (override: ${options.override === true})...`);
-  let currentDate = new Date();
-  let pagesToCrawl = Math.ceil(daysCount / 7) + 2; // Each page returns about 7-8 days of history
-  const allDrawings = [];
+  const currentDate = new Date();
+  const pagesToCrawl = Math.ceil(daysCount / 7) + 2;
+  const allDrawings: Drawing[] = [];
 
   for (let i = 0; i < pagesToCrawl; i++) {
     const targetDateStr = formatDateForUrl(currentDate);
@@ -222,9 +261,9 @@ export async function crawlRange(regionKey, daysCount = 100, onBatchSuccess = nu
       if (!cacheHit) {
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
-    } catch (err) {
-      console.error(`[Crawler] Skipping batch due to error at offset ${i}:`, err.message);
-      // Wait longer on error
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`[Crawler] Skipping batch due to error at offset ${i}:`, message);
       await new Promise(resolve => setTimeout(resolve, 3000));
       currentDate.setDate(currentDate.getDate() - 8);
     }

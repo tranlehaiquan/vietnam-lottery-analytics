@@ -1,6 +1,6 @@
-import { crawlRange } from './crawler.js';
+import { crawlRange } from './crawler.ts';
 
-async function run() {
+async function run(): Promise<void> {
   const rawArgs = process.argv.slice(2);
   
   // Parse flags and standard arguments
@@ -23,10 +23,11 @@ async function run() {
     console.log(`=== CRAWL SUCCESS ===`);
     console.log(`Successfully parsed and saved ${result.totalDrawingsScraped} drawings to SQLite.`);
     process.exit(0);
-  } catch (err) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
     console.log(`---------------------------------`);
     console.error(`=== CRAWL CRITICAL ERROR ===`);
-    console.error(err.message);
+    console.error(message);
     process.exit(1);
   }
 }

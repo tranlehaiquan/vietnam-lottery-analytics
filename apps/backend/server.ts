@@ -1,9 +1,9 @@
-import express from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { getDatabase } from './db.js';
-import { crawlRange } from './crawler.js';
-import { getProvinces, computeAnalytics } from './analytics.js';
+import { getDatabase } from './db.ts';
+import { crawlRange } from './crawler.ts';
+import { getProvinces, computeAnalytics } from './analytics.ts';
 
 dotenv.config();
 
@@ -14,19 +14,56 @@ app.use(cors());
 app.use(express.json());
 
 // Log requests
-app.use((req, res, next) => {
+app.use((req: Request, _res: Response, next: NextFunction) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
   next();
 });
 
+// --- Types for request/response ---
+
+interface CrawlRequestBody {
+  region?: string;
+  days?: number | string;
+  override?: boolean;
+}
+
+interface ResultsQuery {
+  region?: string;
+  province?: string;
+  startDate?: string;
+  endDate?: string;
+  page?: string;
+  limit?: string;
+}
+
+interface AnalyticsQuery {
+  region?: string;
+  province?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+interface DrawingRow {
+  id: number;
+  region: string;
+  province: string;
+  date: string;
+}
+
+interface PrizeRow {
+  prize_name: string;
+  value: string;
+}
+
 // Crawl trigger endpoint
-app.post('/api/crawl', async (req, res) => {
+app.post('/api/crawl', async (req: Request<object, object, CrawlRequestBody>, res: Response) => {
   const { region, days, override } = req.body;
   if (!region) {
-    return res.status(400).json({ error: 'Region parameter is required' });
+    res.status(400).json({ error: 'Region parameter is required' });
+    return;
   }
 
-  const daysCount = parseInt(days) || 100;
+  const daysCount = parseInt(String(days)) || 100;
   const forceOverride = override === true;
   console.log(`Triggering crawl: region=${region}, days=${daysCount}, override=${forceOverride}`);
 
@@ -36,25 +73,27 @@ app.post('/api/crawl', async (req, res) => {
       message: `Successfully crawled region: ${region}`,
       ...result
     });
-  } catch (err) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
     console.error('Crawl trigger error:', err);
-    res.status(500).json({ error: 'Crawl failed', details: err.message });
+    res.status(500).json({ error: 'Crawl failed', details: message });
   }
 });
 
 // Provinces endpoint
-app.get('/api/provinces', (req, res) => {
+app.get('/api/provinces', (_req: Request, res: Response) => {
   try {
     const list = getProvinces();
     res.json(list);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to retrieve provinces', details: err.message });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    res.status(500).json({ error: 'Failed to retrieve provinces', details: message });
   }
 });
 
 // Raw results listing endpoint
-app.get('/api/results', (req, res) => {
-  const { region, province, startDate, endDate, page = 1, limit = 10 } = req.query;
+app.get('/api/results', (req: Request<object, object, object, ResultsQuery>, res: Response) => {
+  const { region, province, startDate, endDate, page = '1', limit = '10' } = req.query;
   const db = getDatabase();
 
   const pageNum = parseInt(page);
@@ -69,7 +108,7 @@ app.get('/api/results', (req, res) => {
       FROM drawings d
       WHERE 1=1
     `;
-    const params = [];
+    const params: string[] = [];
 
     if (region) {
       countSql += ' AND d.region = ?';
@@ -92,10 +131,10 @@ app.get('/api/results', (req, res) => {
       params.push(endDate);
     }
 
-    const totalCount = db.prepare(countSql).all(...params)[0].total;
+    const totalCount = (db.prepare(countSql).all(...params) as Array<{ total: number }>)[0].total;
 
     sql += ' ORDER BY d.date DESC, d.id DESC LIMIT ? OFFSET ?';
-    const drawings = db.prepare(sql).all(...params, limitNum, offset);
+    const drawings = db.prepare(sql).all(...params, limitNum, offset) as DrawingRow[];
 
     // Attach prize results for each drawing
     const detailedDrawings = drawings.map(d => {
@@ -108,7 +147,7 @@ app.get('/api/results', (req, res) => {
             WHEN 'DB' THEN 0 
             ELSE CAST(prize_name AS INTEGER) 
           END
-      `).all(d.id);
+      `).all(d.id) as PrizeRow[];
       return { ...d, prizes };
     });
 
@@ -122,22 +161,24 @@ app.get('/api/results', (req, res) => {
       }
     });
 
-  } catch (err) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
     console.error('Failed to query results:', err);
-    res.status(500).json({ error: 'Query failed', details: err.message });
+    res.status(500).json({ error: 'Query failed', details: message });
   }
 });
 
 // Analytics endpoint
-app.get('/api/analytics', (req, res) => {
+app.get('/api/analytics', (req: Request<object, object, object, AnalyticsQuery>, res: Response) => {
   const { region, province, startDate, endDate } = req.query;
 
   try {
     const stats = computeAnalytics({ region, province, startDate, endDate });
     res.json(stats);
-  } catch (err) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
     console.error('Failed to compute analytics:', err);
-    res.status(500).json({ error: 'Analytics calculation failed', details: err.message });
+    res.status(500).json({ error: 'Analytics calculation failed', details: message });
   }
 });
 

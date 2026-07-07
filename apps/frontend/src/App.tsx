@@ -29,6 +29,83 @@ import {
   Cell
 } from 'recharts';
 
+// --- TypeScript Interfaces ---
+
+interface Prize {
+  prize_name: string;
+  value: string;
+}
+
+interface ProvinceItem {
+  region: string;
+  province: string;
+}
+
+interface NumberStat {
+  number: string;
+  count: number;
+  percent: number;
+  gap: number;
+  isKep: boolean;
+  sum: number;
+}
+
+interface DigitStat {
+  digit: string;
+  count: number;
+  percent: number;
+}
+
+interface SumStat {
+  sum: number;
+  count: number;
+  percent: number;
+}
+
+interface AnalyticsData {
+  totalDrawings: number;
+  totalTailsCount: number;
+  numberStats: NumberStat[];
+  headStats: DigitStat[];
+  tailStats: DigitStat[];
+  sumStats: SumStat[];
+  kepStats: NumberStat[];
+  ganStats: NumberStat[];
+}
+
+interface DrawingItem {
+  id: number;
+  region: string;
+  province: string;
+  date: string;
+  prizes: Prize[];
+}
+
+interface PaginationInfo {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+}
+
+interface DrawingsResponse {
+  drawings: DrawingItem[];
+  pagination: PaginationInfo;
+}
+
+interface CrawlResponse {
+  message: string;
+  drawingsCount?: number;
+  totalDrawingsScraped?: number;
+}
+
+interface TabItem {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+}
+
+
 export default function App() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
@@ -43,29 +120,29 @@ export default function App() {
   const [endDate, setEndDate] = useState('');
   
   // Dynamic Options (Filtered locally based on current region)
-  const [provinces, setProvinces] = useState([]);
+  const [provinces, setProvinces] = useState<ProvinceItem[]>([]);
 
   // Pagination page state (kept locally to manage React Query keys)
-  const [drawingsPage, setDrawingsPage] = useState(1);
+  const [drawingsPage, setDrawingsPage] = useState<number>(1);
 
   // Crawl State
-  const [crawlRegion, setCrawlRegion] = useState('mien-bac');
-  const [crawlDays, setCrawlDays] = useState(100);
-  const [overrideCache, setOverrideCache] = useState(false);
-  const [crawlLog, setCrawlLog] = useState('');
+  const [crawlRegion, setCrawlRegion] = useState<string>('mien-bac');
+  const [crawlDays, setCrawlDays] = useState<number>(100);
+  const [overrideCache, setOverrideCache] = useState<boolean>(false);
+  const [crawlLog, setCrawlLog] = useState<string>('');
 
   // 1. Fetch all provinces from DB (React Query)
-  const { data: provincesList = [] } = useQuery({
+  const { data: provincesList = [] } = useQuery<ProvinceItem[]>({
     queryKey: ['provinces'],
     queryFn: async () => {
       const res = await fetch('/api/provinces');
       if (!res.ok) throw new Error('Failed to fetch provinces');
-      return res.json();
+      return res.json() as Promise<ProvinceItem[]>;
     }
   });
 
   // 2. Fetch Analytics (React Query)
-  const { data: analytics, isLoading: isAnalyticsLoading } = useQuery({
+  const { data: analytics, isLoading: isAnalyticsLoading } = useQuery<AnalyticsData>({
     queryKey: ['analytics', { region, province, startDate, endDate }],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -76,12 +153,12 @@ export default function App() {
 
       const res = await fetch(`/api/analytics?${params.toString()}`);
       if (!res.ok) throw new Error('Failed to fetch analytics');
-      return res.json();
+      return res.json() as Promise<AnalyticsData>;
     }
   });
 
   // 3. Fetch Paginated Drawings Results (React Query)
-  const { data: drawingsDataObj, isLoading: isDrawingsLoading } = useQuery({
+  const { data: drawingsDataObj, isLoading: isDrawingsLoading } = useQuery<DrawingsResponse>({
     queryKey: ['drawings', { region, province, startDate, endDate, page: drawingsPage }],
     queryFn: async () => {
       const params = new URLSearchParams({
@@ -95,18 +172,18 @@ export default function App() {
 
       const res = await fetch(`/api/results?${params.toString()}`);
       if (!res.ok) throw new Error('Failed to fetch drawings');
-      return res.json();
+      return res.json() as Promise<DrawingsResponse>;
     }
   });
 
-  const drawingsData = drawingsDataObj?.drawings || [];
-  const pagination = drawingsDataObj?.pagination || { page: 1, limit: 10, total: 0, pages: 1 };
+  const drawingsData: DrawingItem[] = drawingsDataObj?.drawings || [];
+  const pagination: PaginationInfo = drawingsDataObj?.pagination || { page: 1, limit: 10, total: 0, pages: 1 };
 
   // Unified loading spinner trigger
   const loading = isAnalyticsLoading || isDrawingsLoading;
 
   // 4. Crawl Mutation (React Query)
-  const crawlMutation = useMutation({
+  const crawlMutation = useMutation<CrawlResponse, Error>({
     mutationFn: async () => {
       setCrawlLog(t('Crawler connected. Initializing...'));
       const res = await fetch('/api/crawl', {
@@ -114,18 +191,18 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ region: crawlRegion, days: crawlDays, override: overrideCache })
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Crawl failed');
+      const data = await res.json() as CrawlResponse;
+      if (!res.ok) throw new Error((data as unknown as { error?: string }).error || 'Crawl failed');
       return data;
     },
-    onSuccess: (data) => {
+    onSuccess: (data: CrawlResponse) => {
       setCrawlLog(t('Crawl Success! Scraped {{count}} drawings.', { count: data.drawingsCount || 0 }));
       // Invalidate queries to trigger background refetches
       queryClient.invalidateQueries({ queryKey: ['provinces'] });
       queryClient.invalidateQueries({ queryKey: ['analytics'] });
       queryClient.invalidateQueries({ queryKey: ['drawings'] });
     },
-    onError: (err) => {
+    onError: (err: Error) => {
       setCrawlLog(`${t('Error')}: ${err.message}`);
     }
   });
@@ -133,9 +210,9 @@ export default function App() {
   // Update filtered province selection dropdown based on region selection
   useEffect(() => {
     if (!region) {
-      setProvinces(provincesList);
+      setProvinces(provincesList as ProvinceItem[]);
     } else {
-      setProvinces(provincesList.filter(p => p.region === region));
+      setProvinces((provincesList as ProvinceItem[]).filter((p: ProvinceItem) => p.region === region));
     }
   }, [region, provincesList]);
 
@@ -149,7 +226,7 @@ export default function App() {
   };
 
   // Helper function to render prize results
-  const renderPrizes = (prizes) => {
+  const renderPrizes = (prizes: Prize[]): React.ReactNode => {
     if (!prizes || prizes.length === 0) return null;
     return (
       <div className="flex flex-col gap-2 py-1">
@@ -403,15 +480,15 @@ export default function App() {
 
             <button
               onClick={() => crawlMutation.mutate()}
-              disabled={crawlMutation.isLoading}
+              disabled={crawlMutation.isPending}
               className={`w-full py-2.5 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-300 shadow-lg ${
-                crawlMutation.isLoading 
+                crawlMutation.isPending 
                   ? 'bg-text-muted/20 text-text-muted cursor-not-allowed border border-white/5' 
                   : 'bg-gradient-to-r from-neon-cyan to-neon-green text-bg-dark hover:brightness-110 shadow-neon-cyan/15 hover:shadow-neon-cyan/25'
               }`}
             >
-              <RefreshCw size={15} className={crawlMutation.isLoading ? 'animate-spin' : ''} />
-              {crawlMutation.isLoading ? t('btn_crawling') : t('btn_crawl_db')}
+              <RefreshCw size={15} className={crawlMutation.isPending ? 'animate-spin' : ''} />
+              {crawlMutation.isPending ? t('btn_crawling') : t('btn_crawl_db')}
             </button>
 
             {crawlLog && (

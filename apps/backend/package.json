@@ -2,17 +2,24 @@
   "name": "vietnam-lottery-backend",
   "version": "1.0.0",
   "type": "module",
-  "main": "server.js",
+  "main": "server.ts",
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js",
-    "test-crawl": "node test-crawler.js",
-    "crawl": "node crawl.js"
+    "dev": "tsx server.ts",
+    "start": "tsx server.ts",
+    "test-crawl": "tsx test-crawler.js",
+    "crawl": "tsx crawl.ts"
   },
   "dependencies": {
     "@vietnam-lottery/crawler": "workspace:*",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0",
+    "@types/node": "^20.0.0",
+    "@types/express": "^4.17.21",
+    "@types/cors": "^2.8.17"
   }
 }
