@@ -6,6 +6,7 @@ import { HeadTailPage } from './routes/headtail.tsx';
 import { LoganPage } from './routes/logan.tsx';
 import { KepSumsPage } from './routes/kepsum.tsx';
 import { HistoryPage } from './routes/history.tsx';
+import { AdminPage } from './routes/admin.tsx';
 
 // Create the root route using the layout component
 const rootRoute = createRootRoute({
@@ -49,6 +50,12 @@ const historyRoute = createRoute({
   component: HistoryPage
 });
 
+const adminRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin',
+  component: AdminPage
+});
+
 // Create route tree
 const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -56,7 +63,8 @@ const routeTree = rootRoute.addChildren([
   headtailRoute,
   loganRoute,
   kepsumRoute,
-  historyRoute
+  historyRoute,
+  adminRoute
 ]);
 
 // Initialize the router
