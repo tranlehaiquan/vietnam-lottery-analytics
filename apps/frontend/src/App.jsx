@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   TrendingUp, 
   Calendar, 
@@ -30,6 +31,7 @@ import {
 
 export default function App() {
   const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
 
   // Tabs State
   const [activeTab, setActiveTab] = useState('overview');
@@ -40,39 +42,32 @@ export default function App() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   
-  // Dynamic Options
+  // Dynamic Options (Filtered locally based on current region)
   const [provinces, setProvinces] = useState([]);
-  const [provincesList, setProvincesList] = useState([]); // All database provinces
 
-  // Analytics & Data State
-  const [analytics, setAnalytics] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [drawingsData, setDrawingsData] = useState([]);
-  const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, pages: 1 });
+  // Pagination page state (kept locally to manage React Query keys)
   const [drawingsPage, setDrawingsPage] = useState(1);
 
   // Crawl State
   const [crawlRegion, setCrawlRegion] = useState('mien-bac');
   const [crawlDays, setCrawlDays] = useState(100);
   const [overrideCache, setOverrideCache] = useState(false);
-  const [crawling, setCrawling] = useState(false);
   const [crawlLog, setCrawlLog] = useState('');
 
-  // Fetch all provinces from DB
-  const fetchProvinces = async () => {
-    try {
+  // 1. Fetch all provinces from DB (React Query)
+  const { data: provincesList = [] } = useQuery({
+    queryKey: ['provinces'],
+    queryFn: async () => {
       const res = await fetch('/api/provinces');
-      const data = await res.json();
-      setProvincesList(data);
-    } catch (err) {
-      console.error('Error fetching provinces:', err);
+      if (!res.ok) throw new Error('Failed to fetch provinces');
+      return res.json();
     }
-  };
+  });
 
-  // Fetch Analytics based on current filters
-  const fetchAnalytics = async () => {
-    setLoading(true);
-    try {
+  // 2. Fetch Analytics (React Query)
+  const { data: analytics, isLoading: isAnalyticsLoading } = useQuery({
+    queryKey: ['analytics', { region, province, startDate, endDate }],
+    queryFn: async () => {
       const params = new URLSearchParams();
       if (region) params.append('region', region);
       if (province) params.append('province', province);
@@ -80,20 +75,17 @@ export default function App() {
       if (endDate) params.append('endDate', endDate);
 
       const res = await fetch(`/api/analytics?${params.toString()}`);
-      const data = await res.json();
-      setAnalytics(data);
-    } catch (err) {
-      console.error('Error fetching analytics:', err);
-    } finally {
-      setLoading(false);
+      if (!res.ok) throw new Error('Failed to fetch analytics');
+      return res.json();
     }
-  };
+  });
 
-  // Fetch Paginated Results
-  const fetchDrawings = async (page = 1) => {
-    try {
+  // 3. Fetch Paginated Drawings Results (React Query)
+  const { data: drawingsDataObj, isLoading: isDrawingsLoading } = useQuery({
+    queryKey: ['drawings', { region, province, startDate, endDate, page: drawingsPage }],
+    queryFn: async () => {
       const params = new URLSearchParams({
-        page: page.toString(),
+        page: drawingsPage.toString(),
         limit: '10'
       });
       if (region) params.append('region', region);
@@ -102,68 +94,61 @@ export default function App() {
       if (endDate) params.append('endDate', endDate);
 
       const res = await fetch(`/api/results?${params.toString()}`);
-      const data = await res.json();
-      setDrawingsData(data.drawings || []);
-      setPagination(data.pagination || { page: 1, limit: 10, total: 0, pages: 1 });
-    } catch (err) {
-      console.error('Error fetching drawings:', err);
+      if (!res.ok) throw new Error('Failed to fetch drawings');
+      return res.json();
     }
-  };
+  });
 
-  // Run initial loading
-  useEffect(() => {
-    fetchProvinces();
-  }, []);
+  const drawingsData = drawingsDataObj?.drawings || [];
+  const pagination = drawingsDataObj?.pagination || { page: 1, limit: 10, total: 0, pages: 1 };
 
-  // Update lists when filters change
-  useEffect(() => {
-    fetchAnalytics();
-    fetchDrawings(1);
-    setDrawingsPage(1);
+  // Unified loading spinner trigger
+  const loading = isAnalyticsLoading || isDrawingsLoading;
 
-    // Update dynamic province list based on selected region
-    if (!region) {
-      setProvinces(provincesList);
-    } else {
-      setProvinces(provincesList.filter(p => p.region === region));
-    }
-  }, [region, province, startDate, endDate, provincesList]);
-
-  // Handle Crawling Trigger
-  const handleCrawl = async () => {
-    setCrawling(true);
-    setCrawlLog(t('Crawler connected. Initializing...'));
-    try {
+  // 4. Crawl Mutation (React Query)
+  const crawlMutation = useMutation({
+    mutationFn: async () => {
+      setCrawlLog(t('Crawler connected. Initializing...'));
       const res = await fetch('/api/crawl', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ region: crawlRegion, days: crawlDays, override: overrideCache })
       });
       const data = await res.json();
-      if (res.ok) {
-        setCrawlLog(t('Crawl Success! Scraped {{count}} drawings.', { count: data.drawingsCount || 0 }));
-        fetchProvinces();
-        fetchAnalytics();
-        fetchDrawings(1);
-      } else {
-        setCrawlLog(`${t('Error')}: ${data.error || 'Unknown error'}`);
-      }
-    } catch (err) {
-      setCrawlLog(`${t('Network Error')}: ${err.message}`);
-    } finally {
-      setCrawling(false);
+      if (!res.ok) throw new Error(data.error || 'Crawl failed');
+      return data;
+    },
+    onSuccess: (data) => {
+      setCrawlLog(t('Crawl Success! Scraped {{count}} drawings.', { count: data.drawingsCount || 0 }));
+      // Invalidate queries to trigger background refetches
+      queryClient.invalidateQueries({ queryKey: ['provinces'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      queryClient.invalidateQueries({ queryKey: ['drawings'] });
+    },
+    onError: (err) => {
+      setCrawlLog(`${t('Error')}: ${err.message}`);
     }
-  };
+  });
 
-  // Reset Filters
+  // Update filtered province selection dropdown based on region selection
+  useEffect(() => {
+    if (!region) {
+      setProvinces(provincesList);
+    } else {
+      setProvinces(provincesList.filter(p => p.region === region));
+    }
+  }, [region, provincesList]);
+
+  // Reset all filters and pages
   const handleResetFilters = () => {
     setRegion('');
     setProvince('');
     setStartDate('');
     setEndDate('');
+    setDrawingsPage(1);
   };
 
-  // Render recent drawings cards for XSMB or XSMN/XSMT
+  // Helper function to render prize results
   const renderPrizes = (prizes) => {
     if (!prizes || prizes.length === 0) return null;
     return (
@@ -198,7 +183,6 @@ export default function App() {
     );
   };
 
-  // Helper colors for charts and UI
   const neonPalette = {
     cyan: '#00f0ff',
     green: '#00ff87',
@@ -306,7 +290,7 @@ export default function App() {
               <div className="relative">
                 <select 
                   value={region} 
-                  onChange={(e) => { setRegion(e.target.value); setProvince(''); }}
+                  onChange={(e) => { setRegion(e.target.value); setProvince(''); setDrawingsPage(1); }}
                   className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none cursor-pointer"
                 >
                   <option value="">{t('option_all_regions')}</option>
@@ -324,7 +308,7 @@ export default function App() {
               <div className="relative">
                 <select 
                   value={province} 
-                  onChange={(e) => setProvince(e.target.value)}
+                  onChange={(e) => { setProvince(e.target.value); setDrawingsPage(1); }}
                   className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none cursor-pointer"
                 >
                   <option value="">{t('option_all_provinces')}</option>
@@ -342,7 +326,7 @@ export default function App() {
               <input 
                 type="date" 
                 value={startDate} 
-                onChange={(e) => setStartDate(e.target.value)} 
+                onChange={(e) => { setStartDate(e.target.value); setDrawingsPage(1); }} 
                 className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 cursor-pointer"
               />
             </div>
@@ -351,7 +335,7 @@ export default function App() {
               <input 
                 type="date" 
                 value={endDate} 
-                onChange={(e) => setEndDate(e.target.value)} 
+                onChange={(e) => { setEndDate(e.target.value); setDrawingsPage(1); }} 
                 className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 cursor-pointer"
               />
             </div>
@@ -418,16 +402,16 @@ export default function App() {
             </div>
 
             <button
-              onClick={handleCrawl}
-              disabled={crawling}
+              onClick={() => crawlMutation.mutate()}
+              disabled={crawlMutation.isLoading}
               className={`w-full py-2.5 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-300 shadow-lg ${
-                crawling 
+                crawlMutation.isLoading 
                   ? 'bg-text-muted/20 text-text-muted cursor-not-allowed border border-white/5' 
                   : 'bg-gradient-to-r from-neon-cyan to-neon-green text-bg-dark hover:brightness-110 shadow-neon-cyan/15 hover:shadow-neon-cyan/25'
               }`}
             >
-              <RefreshCw size={15} className={crawling ? 'animate-spin' : ''} />
-              {crawling ? t('btn_crawling') : t('btn_crawl_db')}
+              <RefreshCw size={15} className={crawlMutation.isLoading ? 'animate-spin' : ''} />
+              {crawlMutation.isLoading ? t('btn_crawling') : t('btn_crawl_db')}
             </button>
 
             {crawlLog && (
@@ -987,7 +971,6 @@ export default function App() {
                       onClick={() => {
                         const newPage = pagination.page - 1;
                         setDrawingsPage(newPage);
-                        fetchDrawings(newPage);
                       }}
                       className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 bg-white/[0.04] border border-white/10 rounded-lg hover:bg-white/[0.08] transition-all duration-200 disabled:opacity-30 disabled:hover:bg-white/[0.04]"
                     >
@@ -1001,7 +984,6 @@ export default function App() {
                       onClick={() => {
                         const newPage = pagination.page + 1;
                         setDrawingsPage(newPage);
-                        fetchDrawings(newPage);
                       }}
                       className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 bg-white/[0.04] border border-white/10 rounded-lg hover:bg-white/[0.08] transition-all duration-200 disabled:opacity-30 disabled:hover:bg-white/[0.04]"
                     >
