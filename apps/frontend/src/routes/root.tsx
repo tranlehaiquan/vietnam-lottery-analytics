@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation, Trans } from 'react-i18next';
+import { DateSelectPicker } from '../components/DateSelectPicker';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   TrendingUp, 
@@ -298,24 +299,16 @@ export function RootLayout() {
             </div>
 
             {/* Date Filters */}
-            <div className="flex flex-col gap-2">
-              <label className="text-xs text-text-secondary font-semibold">{t('label_from_date')}</label>
-              <input 
-                type="date" 
-                value={startDate} 
-                onChange={(e) => updateFilters({ startDate: e.target.value })} 
-                className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 cursor-pointer"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="text-xs text-text-secondary font-semibold">{t('label_to_date')}</label>
-              <input 
-                type="date" 
-                value={endDate} 
-                onChange={(e) => updateFilters({ endDate: e.target.value })} 
-                className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 cursor-pointer"
-              />
-            </div>
+            <DateSelectPicker
+              label={t('label_from_date')}
+              value={startDate}
+              onChange={(v) => updateFilters({ startDate: v || undefined })}
+            />
+            <DateSelectPicker
+              label={t('label_to_date')}
+              value={endDate}
+              onChange={(v) => updateFilters({ endDate: v || undefined })}
+            />
 
             <button 
               onClick={handleResetFilters}
