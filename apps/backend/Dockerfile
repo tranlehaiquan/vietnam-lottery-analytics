@@ -29,12 +29,12 @@ RUN npm install -g pnpm@9.15.0
 WORKDIR /app
 
 # Copy installed dependencies and source from build stage
-COPY --from=base /app/packages ./packages
-COPY --from=base /app/apps/backend ./apps/backend
-COPY --from=base /app/node_modules ./node_modules
-COPY --from=base /app/package.json ./package.json
-COPY --from=base /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
-COPY --from=base /app/pnpm-lock.yaml ./pnpm-lock.yaml
+COPY --from=base --chown=node:node /app/packages ./packages
+COPY --from=base --chown=node:node /app/apps/backend ./apps/backend
+COPY --from=base --chown=node:node /app/node_modules ./node_modules
+COPY --from=base --chown=node:node /app/package.json ./package.json
+COPY --from=base --chown=node:node /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
+COPY --from=base --chown=node:node /app/pnpm-lock.yaml ./pnpm-lock.yaml
 
 WORKDIR /app/apps/backend
 
