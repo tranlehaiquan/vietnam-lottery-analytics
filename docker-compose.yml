@@ -3,7 +3,6 @@ services:
     build:
       context: .
       dockerfile: apps/backend/Dockerfile
-    container_name: lottery-backend
     ports:
       - "5001:5001"
     environment:
@@ -19,12 +18,13 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+    networks:
+      - dokploy-network
 
   frontend:
     build:
       context: .
       dockerfile: apps/frontend/Dockerfile
-    container_name: lottery-frontend
     depends_on:
       backend:
         condition: service_healthy
@@ -35,7 +35,13 @@ services:
       timeout: 10s
       retries: 3
       start_period: 5s
+    networks:
+      - dokploy-network
 
 volumes:
   lottery-db:
     driver: local
+
+networks:
+  dokploy-network:
+    external: true
