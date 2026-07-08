@@ -12,12 +12,6 @@ services:
     volumes:
       - lottery-db:/data
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:5001/api/provinces"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
     networks:
       - dokploy-network
 
@@ -26,15 +20,8 @@ services:
       context: .
       dockerfile: apps/frontend/Dockerfile
     depends_on:
-      backend:
-        condition: service_healthy
+      - backend
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 5s
     networks:
       - dokploy-network
 
