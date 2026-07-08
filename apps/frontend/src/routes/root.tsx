@@ -38,8 +38,6 @@ export function RootLayout() {
   const router = useRouter();
   const searchParams = useSearch({ strict: false }) as Record<string, string>;
 
-  const isSearchNumberPage = router.state.location.pathname === '/search-number';
-
   const region = searchParams.region || '';
   const province = searchParams.province || '';
   const startDate = searchParams.startDate || '';
@@ -194,10 +192,9 @@ export function RootLayout() {
       </header>
 
       {/* DASHBOARD GRID */}
-      <div className={`grid flex-1 gap-6 items-start ${isSearchNumberPage ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-[300px_1fr]'}`}>
+      <div className={`grid flex-1 gap-6 items-start grid-cols-1`}>
         
         {/* SIDEBAR FILTERS & CONTROLS */}
-        {!isSearchNumberPage && (
           <aside className="flex flex-col gap-6">
             
             {/* Data Filter Panel */}
@@ -327,7 +324,6 @@ export function RootLayout() {
 
 
           </aside>
-        )}
 
         {/* MAIN PANEL CONTENT OUTLET */}
         <main className="flex flex-col gap-6 w-full min-w-0">
