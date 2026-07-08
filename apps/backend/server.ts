@@ -11,6 +11,10 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5001;
 
+// Feature flag: set ALLOW_CRAWL=true to enable the /api/crawl endpoint
+const ALLOW_CRAWL = process.env.ALLOW_CRAWL === 'true';
+console.log(`[FeatureFlag] allow_crawl = ${ALLOW_CRAWL}`);
+
 app.use(cors());
 app.use(express.json());
 
@@ -78,8 +82,16 @@ interface PrizeRow {
   value: string;
 }
 
-// Crawl trigger endpoint
+// Crawl trigger endpoint — gated by ALLOW_CRAWL feature flag
 app.post('/api/crawl', crawlLimiter, async (req: Request<object, object, CrawlRequestBody>, res: Response) => {
+  if (!ALLOW_CRAWL) {
+    res.status(403).json({
+      error: 'Crawling is disabled on this instance.',
+      hint: 'Set the ALLOW_CRAWL=true environment variable to enable this endpoint.'
+    });
+    return;
+  }
+
   const { region, days, override } = req.body;
   if (!region) {
     res.status(400).json({ error: 'Region parameter is required' });

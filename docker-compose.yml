@@ -9,6 +9,8 @@ services:
       - NODE_ENV=production
       - PORT=5001
       - DATA_DIR=/app/apps/backend
+      # Feature flag: set to 'true' to enable the POST /api/crawl endpoint
+      - ALLOW_CRAWL=false
     restart: unless-stopped
     networks:
       - dokploy-network
