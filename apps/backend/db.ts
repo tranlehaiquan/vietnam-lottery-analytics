@@ -10,6 +10,10 @@ const dbDir = process.env.DATA_DIR || __dirname;
 const dbPath = path.join(dbDir, 'lottery.db');
 const db = new DatabaseSync(dbPath);
 
+// Enable WAL journal mode and busy timeout for safe multi-process concurrency
+db.exec('PRAGMA journal_mode = WAL;');
+db.exec('PRAGMA busy_timeout = 10000;');
+
 // Initialize tables
 db.exec(`
   CREATE TABLE IF NOT EXISTS drawings (

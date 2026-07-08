@@ -241,31 +241,58 @@ export async function crawlRange(
   const pagesToCrawl = Math.ceil(daysCount / 7) + 2;
   const allDrawings: Drawing[] = [];
 
+  // Generate target dates list
+  const datesToCrawl: string[] = [];
+  const tempDate = new Date(currentDate);
   for (let i = 0; i < pagesToCrawl; i++) {
-    const targetDateStr = formatDateForUrl(currentDate);
-    try {
-      const drawings = await crawlDate(regionKey, targetDateStr, options);
-      allDrawings.push(...drawings);
+    datesToCrawl.push(formatDateForUrl(tempDate));
+    tempDate.setDate(tempDate.getDate() - 8);
+  }
 
-      if (onBatchSuccess) {
-        onBatchSuccess(drawings);
-      }
-      
-      // Subtract 8 days to jump back to the next block of results
-      currentDate.setDate(currentDate.getDate() - 8);
-      
-      // Delay to avoid spamming the host (skip delay on cache hit to speed up)
-      const cacheFilePath = path.join(options.cacheDir || defaultCacheDir, `${regionKey}-${targetDateStr}.json`);
+  const concurrencyLimit = 3;
+  const chunkDelayMs = 2000;
+  const cacheDir = options.cacheDir || defaultCacheDir;
+
+  for (let i = 0; i < datesToCrawl.length; i += concurrencyLimit) {
+    const chunk = datesToCrawl.slice(i, i + concurrencyLimit);
+    
+    // Check if there is any cache miss in this chunk to warrant a rate-limit sleep
+    let hasCacheMiss = false;
+    for (const dateStr of chunk) {
+      const cacheFilePath = path.join(cacheDir, `${regionKey}-${dateStr}.json`);
       const cacheHit = !options.override && fs.existsSync(cacheFilePath);
-      
       if (!cacheHit) {
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        hasCacheMiss = true;
       }
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.error(`[Crawler] Skipping batch due to error at offset ${i}:`, message);
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      currentDate.setDate(currentDate.getDate() - 8);
+    }
+
+    console.log(`[Crawler] Processing dates batch: ${chunk.join(', ')}`);
+
+    const chunkPromises = chunk.map(async (dateStr) => {
+      try {
+        const drawings = await crawlDate(regionKey, dateStr, options);
+        return drawings;
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        console.error(`[Crawler] Skipping batch due to error for date ${dateStr}:`, message);
+        return [];
+      }
+    });
+
+    const chunkResults = await Promise.all(chunkPromises);
+    for (const drawings of chunkResults) {
+      if (drawings.length > 0) {
+        allDrawings.push(...drawings);
+        if (onBatchSuccess) {
+          onBatchSuccess(drawings);
+        }
+      }
+    }
+
+    // Rate limiting delay between network request chunks
+    if (i + concurrencyLimit < datesToCrawl.length && hasCacheMiss) {
+      console.log(`[Crawler] Pausing for ${chunkDelayMs}ms to rate-limit requests...`);
+      await new Promise(resolve => setTimeout(resolve, chunkDelayMs));
     }
   }
 

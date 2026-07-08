@@ -4,5 +4,7 @@ build
 .cache
 *.db
 !apps/backend/lottery.db
+*.db-shm
+*.db-wal
 *.log
 .env

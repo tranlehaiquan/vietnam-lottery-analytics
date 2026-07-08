@@ -4,7 +4,7 @@
   "type": "module",
   "main": "server.ts",
   "scripts": {
-    "dev": "tsx server.ts",
+    "dev": "tsx watch server.ts",
     "start": "tsx server.ts",
     "test-crawl": "tsx test-crawler.js",
     "crawl": "tsx crawl.ts"

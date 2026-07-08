@@ -14,7 +14,8 @@ import {
   SlidersHorizontal,
   ChevronDown,
   Check,
-  X
+  X,
+  Award
 } from 'lucide-react';
 
 interface ProvinceItem {
@@ -161,6 +162,7 @@ export function RootLayout() {
             { to: '/logan', label: t('tab_logan'), icon: AlertCircle },
             { to: '/kepsum', label: t('tab_kepsum'), icon: Layers },
             { to: '/history', label: t('tab_history'), icon: Calendar },
+            { to: '/suggestions', label: t('tab_suggestions'), icon: Award },
           ].map((tab) => {
             const Icon = tab.icon;
             return (

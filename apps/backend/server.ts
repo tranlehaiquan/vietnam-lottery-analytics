@@ -224,6 +224,52 @@ app.get('/api/analytics', (req: Request<object, object, object, AnalyticsQuery>,
   }
 });
 
+// Winning history details for a specific number and prize
+app.get('/api/winning-history', (req: Request, res: Response) => {
+  const { region, province, startDate, endDate, prizeName, number } = req.query;
+  const db = getDatabase();
+
+  if (!prizeName || !number) {
+    res.status(400).json({ error: 'prizeName and number parameters are required' });
+    return;
+  }
+
+  try {
+    let sql = `
+      SELECT d.id, d.region, d.province, d.date, r.prize_name, r.value
+      FROM drawings d
+      JOIN prize_results r ON d.id = r.drawing_id
+      WHERE r.prize_name = ? AND SUBSTR(r.value, -2) = ?
+    `;
+    const params: string[] = [prizeName as string, number as string];
+
+    if (region) {
+      sql += ' AND d.region = ?';
+      params.push(region as string);
+    }
+    if (province) {
+      sql += ' AND d.province = ?';
+      params.push(province as string);
+    }
+    if (startDate) {
+      sql += ' AND d.date >= ?';
+      params.push(startDate as string);
+    }
+    if (endDate) {
+      sql += ' AND d.date <= ?';
+      params.push(endDate as string);
+    }
+
+    sql += ' ORDER BY d.date DESC, d.id DESC LIMIT 50';
+    const rows = db.prepare(sql).all(...params);
+    res.json(rows);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('Failed to query winning history:', err);
+    res.status(500).json({ error: 'Query failed', details: message });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Express API Server running on port ${PORT}`);
 });
