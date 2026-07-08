@@ -192,7 +192,7 @@ export function RootLayout() {
       </header>
 
       {/* DASHBOARD GRID */}
-      <div className={`grid flex-1 gap-6 items-start grid-cols-1`}>
+      <div className={`grid flex-1 gap-6 items-start grid-cols-1 lg:grid-cols-[300px_1fr]`}>
         
         {/* SIDEBAR FILTERS & CONTROLS */}
           <aside className="flex flex-col gap-6">
