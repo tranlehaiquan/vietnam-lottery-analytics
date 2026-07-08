@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { Outlet, Link, useNavigate, useSearch, useRouter } from '@tanstack/react-router';
 import { useTranslation, Trans } from 'react-i18next';
 import { DateSelectPicker } from '../components/DateSelectPicker';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -16,7 +16,8 @@ import {
   ChevronDown,
   Check,
   X,
-  Award
+  Award,
+  Search
 } from 'lucide-react';
 
 interface ProvinceItem {
@@ -34,7 +35,10 @@ export function RootLayout() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const router = useRouter();
   const searchParams = useSearch({ strict: false }) as Record<string, string>;
+
+  const isSearchNumberPage = router.state.location.pathname === '/search-number';
 
   const region = searchParams.region || '';
   const province = searchParams.province || '';
@@ -99,12 +103,13 @@ export function RootLayout() {
 
   const handleResetFilters = () => {
     navigate({
-      search: () => ({})
+      to: '.',
+      search: {}
     });
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-bg-dark text-text-primary px-4 md:px-8 py-4 md:py-6 animate-fadeIn">
+    <div className="min-h-screen flex flex-col mx-auto px-4 md:px-6 py-6 md:py-8 select-none">
       
       {/* HEADER NAVBAR */}
       <header className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl shadow-xl shadow-black/40 p-4 md:px-6 md:py-5 flex flex-col lg:flex-row justify-between items-center gap-6 mb-6">
@@ -164,6 +169,7 @@ export function RootLayout() {
             { to: '/kepsum', label: t('tab_kepsum'), icon: Layers },
             { to: '/history', label: t('tab_history'), icon: Calendar },
             { to: '/suggestions', label: t('tab_suggestions'), icon: Award },
+            { to: '/search-number', label: t('tab_search_number'), icon: Search },
           ].map((tab) => {
             const Icon = tab.icon;
             return (
@@ -188,138 +194,140 @@ export function RootLayout() {
       </header>
 
       {/* DASHBOARD GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] flex-1 gap-6 items-start">
+      <div className={`grid flex-1 gap-6 items-start ${isSearchNumberPage ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-[300px_1fr]'}`}>
         
         {/* SIDEBAR FILTERS & CONTROLS */}
-        <aside className="flex flex-col gap-6">
-          
-          {/* Data Filter Panel */}
-          <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl shadow-xl shadow-black/40 p-5 flex flex-col gap-5 hover:border-white/10 transition-all duration-300">
-            <h2 className="text-xs font-bold tracking-wider text-text-secondary uppercase flex items-center gap-2 border-b border-white/5 pb-3">
-              <SlidersHorizontal size={14} className="text-neon-cyan" /> {t('filter_controls')}
-            </h2>
+        {!isSearchNumberPage && (
+          <aside className="flex flex-col gap-6">
             
-            {/* Region Selector */}
-            <div className="flex flex-col gap-2">
-              <label className="text-xs text-text-secondary font-semibold">{t('label_region')}</label>
-              <div className="relative">
-                <select 
-                  value={region} 
-                  onChange={(e) => {
-                    updateFilters({ region: e.target.value, province: undefined });
-                  }}
-                  className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none cursor-pointer"
-                >
-                  <option value="">{t('option_all_regions')}</option>
-                  <option value="MB">{t('option_northern')}</option>
-                  <option value="MN">{t('option_southern')}</option>
-                  <option value="MT">{t('option_central')}</option>
-                </select>
-                <ChevronDown size={14} className="absolute right-3 top-3 text-text-secondary pointer-events-none" />
+            {/* Data Filter Panel */}
+            <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl shadow-xl shadow-black/40 p-5 flex flex-col gap-5 hover:border-white/10 transition-all duration-300">
+              <h2 className="text-xs font-bold tracking-wider text-text-secondary uppercase flex items-center gap-2 border-b border-white/5 pb-3">
+                <SlidersHorizontal size={14} className="text-neon-cyan" /> {t('filter_controls')}
+              </h2>
+              
+              {/* Region Selector */}
+              <div className="flex flex-col gap-2">
+                <label className="text-xs text-text-secondary font-semibold">{t('label_region')}</label>
+                <div className="relative">
+                  <select 
+                    value={region} 
+                    onChange={(e) => {
+                      updateFilters({ region: e.target.value, province: undefined });
+                    }}
+                    className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none cursor-pointer"
+                  >
+                    <option value="">{t('option_all_regions')}</option>
+                    <option value="MB">{t('option_northern')}</option>
+                    <option value="MN">{t('option_southern')}</option>
+                    <option value="MT">{t('option_central')}</option>
+                  </select>
+                  <ChevronDown size={14} className="absolute right-3 top-3 text-text-secondary pointer-events-none" />
+                </div>
               </div>
-            </div>
 
-            {/* Province Selector */}
-            <div className="flex flex-col gap-2">
-              <label className="text-xs text-text-secondary font-semibold">{t('label_province')}</label>
-              <div className="relative">
-                <select 
-                  value={province} 
-                  onChange={(e) => updateFilters({ province: e.target.value })}
-                  className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none cursor-pointer"
-                >
-                  <option value="">{t('option_all_provinces')}</option>
-                  {provinces.map((p, idx) => (
-                    <option key={idx} value={p.province}>{p.province} ({p.region})</option>
-                  ))}
-                </select>
-                <ChevronDown size={14} className="absolute right-3 top-3 text-text-secondary pointer-events-none" />
+              {/* Province Selector */}
+              <div className="flex flex-col gap-2">
+                <label className="text-xs text-text-secondary font-semibold">{t('label_province')}</label>
+                <div className="relative">
+                  <select 
+                    value={province} 
+                    onChange={(e) => updateFilters({ province: e.target.value })}
+                    className="w-full bg-black/40 border border-white/5 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm outline-none transition-all duration-200 appearance-none cursor-pointer"
+                  >
+                    <option value="">{t('option_all_provinces')}</option>
+                    {provinces.map((p, idx) => (
+                      <option key={idx} value={p.province}>{p.province} ({p.region})</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={14} className="absolute right-3 top-3 text-text-secondary pointer-events-none" />
+                </div>
               </div>
-            </div>
 
-            {/* Prize Name Selector */}
-            <div className="flex flex-col gap-2">
-              <label className="text-xs text-text-secondary font-semibold">Target Prizes</label>
-              <div className="relative">
-                <div 
-                  className="w-full bg-black/40 border border-white/5 hover:border-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm transition-all duration-200 cursor-pointer flex justify-between items-center"
-                  onClick={() => setPrizeNameDropdownOpen(!prizeNameDropdownOpen)}
-                >
-                  <span className="truncate">
-                    {prizeNames.length === 0 
-                      ? 'All Prizes' 
-                      : `${prizeNames.length} prize${prizeNames.length > 1 ? 's' : ''} selected`}
-                  </span>
-                  <ChevronDown size={14} className="text-text-secondary" />
+              {/* Prize Name Selector */}
+              <div className="flex flex-col gap-2">
+                <label className="text-xs text-text-secondary font-semibold">Target Prizes</label>
+                <div className="relative">
+                  <div 
+                    className="w-full bg-black/40 border border-white/5 hover:border-neon-cyan text-text-primary rounded-lg px-3 py-2 text-sm transition-all duration-200 cursor-pointer flex justify-between items-center"
+                    onClick={() => setPrizeNameDropdownOpen(!prizeNameDropdownOpen)}
+                  >
+                    <span className="truncate">
+                      {prizeNames.length === 0 
+                        ? 'All Prizes' 
+                        : `${prizeNames.length} prize${prizeNames.length > 1 ? 's' : ''} selected`}
+                    </span>
+                    <ChevronDown size={14} className="text-text-secondary" />
+                  </div>
+                  
+                  {prizeNameDropdownOpen && (
+                    <div className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto bg-bg-dark border border-white/10 rounded-lg shadow-2xl shadow-black/80 flex flex-col p-2 gap-1 animate-fadeIn">
+                      {availablePrizes.length === 0 ? (
+                        <div className="px-2 py-2 text-xs text-text-secondary text-center">No prizes found</div>
+                      ) : (
+                        availablePrizes.map((prize, idx) => {
+                          const isSelected = prizeNames.includes(prize);
+                          return (
+                            <div 
+                              key={idx}
+                              onClick={() => togglePrizeName(prize)}
+                              className="flex items-center gap-3 px-2 py-1.5 rounded-md hover:bg-white/5 cursor-pointer transition-colors"
+                            >
+                              <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center transition-colors ${isSelected ? 'bg-neon-cyan border-neon-cyan' : 'border-white/20 bg-transparent'}`}>
+                                {isSelected && <Check size={12} className="text-bg-dark font-bold" />}
+                              </div>
+                              <span className="text-sm font-medium">{prize}</span>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  )}
                 </div>
                 
-                {prizeNameDropdownOpen && (
-                  <div className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto bg-bg-dark border border-white/10 rounded-lg shadow-2xl shadow-black/80 flex flex-col p-2 gap-1 animate-fadeIn">
-                    {availablePrizes.length === 0 ? (
-                      <div className="px-2 py-2 text-xs text-text-secondary text-center">No prizes found</div>
-                    ) : (
-                      availablePrizes.map((prize, idx) => {
-                        const isSelected = prizeNames.includes(prize);
-                        return (
-                          <div 
-                            key={idx}
-                            onClick={() => togglePrizeName(prize)}
-                            className="flex items-center gap-3 px-2 py-1.5 rounded-md hover:bg-white/5 cursor-pointer transition-colors"
-                          >
-                            <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center transition-colors ${isSelected ? 'bg-neon-cyan border-neon-cyan' : 'border-white/20 bg-transparent'}`}>
-                              {isSelected && <Check size={12} className="text-bg-dark font-bold" />}
-                            </div>
-                            <span className="text-sm font-medium">{prize}</span>
-                          </div>
-                        );
-                      })
-                    )}
+                {/* Selected Pills */}
+                {prizeNames.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {prizeNames.map(prize => (
+                      <span 
+                        key={prize} 
+                        className="inline-flex items-center gap-1 px-2 py-1 bg-neon-cyan/10 text-neon-cyan text-[10px] font-bold rounded-md border border-neon-cyan/20"
+                      >
+                        {prize}
+                        <X 
+                          size={12} 
+                          className="cursor-pointer hover:text-white" 
+                          onClick={() => togglePrizeName(prize)} 
+                        />
+                      </span>
+                    ))}
                   </div>
                 )}
               </div>
-              
-              {/* Selected Pills */}
-              {prizeNames.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {prizeNames.map(prize => (
-                    <span 
-                      key={prize} 
-                      className="inline-flex items-center gap-1 px-2 py-1 bg-neon-cyan/10 text-neon-cyan text-[10px] font-bold rounded-md border border-neon-cyan/20"
-                    >
-                      {prize}
-                      <X 
-                        size={12} 
-                        className="cursor-pointer hover:text-white" 
-                        onClick={() => togglePrizeName(prize)} 
-                      />
-                    </span>
-                  ))}
-                </div>
-              )}
+
+              {/* Date Filters */}
+              <DateSelectPicker
+                label={t('label_from_date')}
+                value={startDate}
+                onChange={(v) => updateFilters({ startDate: v || undefined })}
+              />
+              <DateSelectPicker
+                label={t('label_to_date')}
+                value={endDate}
+                onChange={(v) => updateFilters({ endDate: v || undefined })}
+              />
+
+              <button 
+                onClick={handleResetFilters}
+                className="mt-2 w-full text-xs font-semibold py-2.5 bg-white/[0.04] border border-white/10 text-text-primary rounded-lg hover:bg-white/[0.08] hover:border-white/20 transition-all duration-300"
+              >
+                {t('btn_reset_filters')}
+              </button>
             </div>
 
-            {/* Date Filters */}
-            <DateSelectPicker
-              label={t('label_from_date')}
-              value={startDate}
-              onChange={(v) => updateFilters({ startDate: v || undefined })}
-            />
-            <DateSelectPicker
-              label={t('label_to_date')}
-              value={endDate}
-              onChange={(v) => updateFilters({ endDate: v || undefined })}
-            />
 
-            <button 
-              onClick={handleResetFilters}
-              className="mt-2 w-full text-xs font-semibold py-2.5 bg-white/[0.04] border border-white/10 text-text-primary rounded-lg hover:bg-white/[0.08] hover:border-white/20 transition-all duration-300"
-            >
-              {t('btn_reset_filters')}
-            </button>
-          </div>
-
-
-        </aside>
+          </aside>
+        )}
 
         {/* MAIN PANEL CONTENT OUTLET */}
         <main className="flex flex-col gap-6 w-full min-w-0">

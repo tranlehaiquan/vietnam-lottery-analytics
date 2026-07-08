@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSearch } from '@tanstack/react-router';
+import { useSearch, useNavigate } from '@tanstack/react-router';
 import { useTranslation, Trans } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle } from 'lucide-react';
@@ -20,6 +20,7 @@ interface AnalyticsData {
 
 export function LoganPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const searchParams = useSearch({ strict: false }) as Record<string, string>;
 
   const region = searchParams.region || '';
@@ -112,7 +113,12 @@ export function LoganPage() {
                 return (
                   <tr key={item.number} className="hover:bg-white/[0.015] transition-colors duration-150">
                     <td className="px-5 py-3.5 text-sm text-text-secondary font-semibold">{index + 1}</td>
-                    <td className="px-5 py-3.5 font-black text-neon-cyan text-base text-glow-cyan">{item.number}</td>
+                    <td 
+                      className="px-5 py-3.5 font-black text-neon-cyan text-base text-glow-cyan cursor-pointer hover:underline"
+                      onClick={() => navigate({ to: '/search-number', search: (old) => ({ ...old, number: item.number }) })}
+                    >
+                      {item.number}
+                    </td>
                     <td className={`px-5 py-3.5 text-sm ${statusClass}`}>{item.gap} {t('tab_history').toLowerCase()}</td>
                     <td className="px-5 py-3.5 text-sm font-medium">{item.percent}%</td>
                     <td className="px-5 py-3.5 text-sm font-medium text-text-secondary">{item.count}x</td>

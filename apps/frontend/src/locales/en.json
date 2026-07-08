@@ -120,5 +120,18 @@
   "table_region": "Region",
   "table_full_value": "Full Prize Value",
   "btn_close": "Close",
-  "no_wins_found": "No historical wins found for this number in the selected filters."
+  "no_wins_found": "No historical wins found for this number in the selected filters.",
+  "tab_search_number": "Number Lookup",
+  "search_number_title": "Traditional Lottery Number Lookup",
+  "search_number_desc": "Search any number from 2 to 6 digits to view detailed historical winning records, regional distribution, and gap analytics.",
+  "placeholder_search_number": "Enter 2-6 digit number (e.g., 38, 456, 12345)",
+  "stat_total_wins": "Total Wins",
+  "stat_last_seen": "Last Seen Date",
+  "stat_gap_days": "Gap Days",
+  "stat_gap_days_unit": "days ago",
+  "prize_distribution": "Frequency by Prize Level",
+  "geo_distribution": "Geography Distribution",
+  "table_matching_value": "Full Value (Suffix)",
+  "search_no_results": "No winning history found for the number \"{{number}}\" with the selected filters.",
+  "err_invalid_length": "Please enter a number between 2 and 6 digits."
 }

@@ -8,6 +8,7 @@ import { KepSumsPage } from './routes/kepsum.tsx';
 import { HistoryPage } from './routes/history.tsx';
 import { AdminPage } from './routes/admin.tsx';
 import { SuggestionsPage } from './routes/suggestions.tsx';
+import { SearchNumberPage } from './routes/search-number.tsx';
 
 // Create the root route using the layout component
 const rootRoute = createRootRoute({
@@ -63,6 +64,12 @@ const suggestionsRoute = createRoute({
   component: SuggestionsPage
 });
 
+const searchNumberRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/search-number',
+  component: SearchNumberPage
+});
+
 // Create route tree
 const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -72,6 +79,7 @@ const routeTree = rootRoute.addChildren([
   kepsumRoute,
   historyRoute,
   suggestionsRoute,
+  searchNumberRoute,
   adminRoute
 ]);
 

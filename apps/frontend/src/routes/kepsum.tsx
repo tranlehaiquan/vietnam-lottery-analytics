@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSearch } from '@tanstack/react-router';
+import { useSearch, useNavigate } from '@tanstack/react-router';
 import { useTranslation, Trans } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle } from 'lucide-react';
@@ -35,6 +35,7 @@ interface AnalyticsData {
 
 export function KepSumsPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const searchParams = useSearch({ strict: false }) as Record<string, string>;
 
   const region = searchParams.region || '';
@@ -109,7 +110,12 @@ export function KepSumsPage() {
             <tbody className="divide-y divide-white/[0.02] bg-white/[0.01]">
               {analytics.kepStats.map(item => (
                 <tr key={item.number} className="hover:bg-white/[0.02] transition-colors">
-                  <td className="px-4 py-3 font-bold text-neon-gold text-base text-glow-gold">{item.number}</td>
+                  <td 
+                    className="px-4 py-3 font-bold text-neon-gold text-base text-glow-gold cursor-pointer hover:underline"
+                    onClick={() => navigate({ to: '/search-number', search: (old) => ({ ...old, number: item.number }) })}
+                  >
+                    {item.number}
+                  </td>
                   <td className="px-4 py-3 text-sm font-medium">{item.count}x</td>
                   <td className="px-4 py-3 text-sm font-medium text-text-secondary">{item.percent}%</td>
                   <td className={`px-4 py-3 text-sm font-semibold ${item.gap >= 10 ? 'text-neon-pink text-glow-pink' : 'text-text-secondary'}`}>

@@ -282,6 +282,109 @@ app.get('/api/winning-history', (req: Request, res: Response) => {
   }
 });
 
+// Number Search API endpoint - returns stats, prize breakdown, geography breakdown and last 100 winning drawings
+interface NumberSearchQuery {
+  number?: string;
+  region?: string;
+  province?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+app.get('/api/number-search', (req: Request<object, object, object, NumberSearchQuery>, res: Response) => {
+  const { number, region, province, startDate, endDate } = req.query;
+  const db = getDatabase();
+
+  if (!number || number.length < 2 || number.length > 6) {
+    res.status(400).json({ error: 'A number between 2 and 6 digits is required' });
+    return;
+  }
+
+  try {
+    const len = number.length;
+    const params: (string | number)[] = [len, number];
+
+    // Base filters
+    let filterSql = '';
+    if (region) {
+      filterSql += ' AND d.region = ?';
+      params.push(region);
+    }
+    if (province) {
+      filterSql += ' AND d.province = ?';
+      params.push(province);
+    }
+    if (startDate) {
+      filterSql += ' AND d.date >= ?';
+      params.push(startDate);
+    }
+    if (endDate) {
+      filterSql += ' AND d.date <= ?';
+      params.push(endDate);
+    }
+
+    // 1. Aggregation (total wins and last seen date)
+    const aggSql = `
+      SELECT COUNT(*) as totalWins, MAX(d.date) as lastSeen
+      FROM drawings d
+      JOIN prize_results r ON d.id = r.drawing_id
+      WHERE SUBSTR(r.value, -?) = ? ${filterSql}
+    `;
+    const aggResult = (db.prepare(aggSql).all(...params) as Array<{ totalWins: number; lastSeen: string | null }>)[0];
+
+    // 2. Prize Level Breakdown
+    const prizeSql = `
+      SELECT r.prize_name as prizeName, COUNT(*) as count
+      FROM drawings d
+      JOIN prize_results r ON d.id = r.drawing_id
+      WHERE SUBSTR(r.value, -?) = ? ${filterSql}
+      GROUP BY r.prize_name
+      ORDER BY 
+        CASE r.prize_name 
+          WHEN 'DB' THEN 0 
+          ELSE CAST(r.prize_name AS INTEGER) 
+        END
+    `;
+    const prizeBreakdown = db.prepare(prizeSql).all(...params) as Array<{ prizeName: string; count: number }>;
+
+    // 3. Region and Province Breakdown
+    const geoSql = `
+      SELECT d.region, d.province, COUNT(*) as count
+      FROM drawings d
+      JOIN prize_results r ON d.id = r.drawing_id
+      WHERE SUBSTR(r.value, -?) = ? ${filterSql}
+      GROUP BY d.region, d.province
+      ORDER BY count DESC
+    `;
+    const geoBreakdown = db.prepare(geoSql).all(...params) as Array<{ region: string; province: string; count: number }>;
+
+    // 4. Detailed history log (last 100 drawings)
+    const listSql = `
+      SELECT d.id, d.region, d.province, d.date, r.prize_name as prizeName, r.value
+      FROM drawings d
+      JOIN prize_results r ON d.id = r.drawing_id
+      WHERE SUBSTR(r.value, -?) = ? ${filterSql}
+      ORDER BY d.date DESC, d.id DESC
+      LIMIT 100
+    `;
+    const historyList = db.prepare(listSql).all(...params) as Array<{ id: number; region: string; province: string; date: string; prizeName: string; value: string }>;
+
+    res.json({
+      stats: {
+        totalWins: aggResult?.totalWins || 0,
+        lastSeen: aggResult?.lastSeen || null
+      },
+      prizeBreakdown,
+      geoBreakdown,
+      historyList
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('Failed to query number search:', err);
+    res.status(500).json({ error: 'Query failed', details: message });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Express API Server running on port ${PORT}`);
 });

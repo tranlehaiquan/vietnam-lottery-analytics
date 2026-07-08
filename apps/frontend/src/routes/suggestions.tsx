@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useSearch } from '@tanstack/react-router';
+import { useSearch, useNavigate } from '@tanstack/react-router';
 import { useTranslation, Trans } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { 
@@ -49,6 +49,7 @@ interface AnalyticsData {
 
 export function SuggestionsPage() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const searchParams = useSearch({ strict: false }) as Record<string, string>;
 
   // Format date dynamically based on active language (vi: DD/MM/YYYY)

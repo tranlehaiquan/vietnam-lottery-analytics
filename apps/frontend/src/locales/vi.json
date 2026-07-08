@@ -120,5 +120,18 @@
   "table_region": "Vùng Miền",
   "table_full_value": "Dãy Số Giải",
   "btn_close": "Đóng",
-  "no_wins_found": "Không tìm thấy lượt trúng nào cho con số này với bộ lọc hiện tại."
+  "no_wins_found": "Không tìm thấy lượt trúng nào cho con số này với bộ lọc hiện tại.",
+  "tab_search_number": "Tra Cứu Số",
+  "search_number_title": "Tra Cứu Lịch Sử Trúng Số",
+  "search_number_desc": "Tra cứu bất kỳ con số nào có độ dài từ 2 đến 6 chữ số để xem lịch sử trúng giải, phân phối địa lý và thống kê số ngày chưa về (gan).",
+  "placeholder_search_number": "Nhập số cần tra 2-6 chữ số (ví dụ: 38, 456, 12345)",
+  "stat_total_wins": "Tổng Số Lần Về",
+  "stat_last_seen": "Lần Xuất Hiện Cuối",
+  "stat_gap_days": "Số Ngày Chưa Về",
+  "stat_gap_days_unit": "ngày trước",
+  "prize_distribution": "Tần Suất Theo Hạng Giải",
+  "geo_distribution": "Phân Bố Địa Lý & Tỉnh Thành",
+  "table_matching_value": "Dãy Số Trúng (Đuôi)",
+  "search_no_results": "Không tìm thấy lịch sử trúng thưởng cho con số \"{{number}}\" với bộ lọc đã chọn.",
+  "err_invalid_length": "Vui lòng nhập con số có độ dài từ 2 đến 6 chữ số."
 }
