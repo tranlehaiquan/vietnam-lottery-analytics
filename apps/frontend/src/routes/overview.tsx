@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSearch } from '@tanstack/react-router';
+import { useSearch, useNavigate } from '@tanstack/react-router';
 import { useTranslation, Trans } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { 
@@ -52,6 +52,7 @@ interface AnalyticsData {
 
 export function OverviewPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const searchParams = useSearch({ strict: false }) as Record<string, string>;
 
   const region = searchParams.region || '';
@@ -141,7 +142,10 @@ export function OverviewPage() {
             <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-5 flex items-center justify-between hover:border-white/10 transition-all duration-300">
               <div>
                 <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">{t('stat_hottest_number')}</span>
-                <h3 className="text-3xl font-extrabold text-neon-gold mt-1.5 text-glow-gold">
+                <h3 
+                  className="text-3xl font-extrabold text-neon-gold mt-1.5 text-glow-gold cursor-pointer hover:underline"
+                  onClick={() => navigate({ to: '/search-number', search: (old) => ({ ...old, number: hottest?.number }) })}
+                >
                   {hottest?.number} <span className="text-xs font-semibold text-text-secondary">({hottest?.count}x)</span>
                 </h3>
               </div>
@@ -159,7 +163,10 @@ export function OverviewPage() {
             <div className="bg-bg-surface-glass backdrop-blur-xl border border-white/5 rounded-2xl p-5 flex items-center justify-between hover:border-white/10 transition-all duration-300">
               <div>
                 <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">{t('stat_coldest_gap')}</span>
-                <h3 className="text-3xl font-extrabold text-neon-pink mt-1.5 text-glow-pink">
+                <h3 
+                  className="text-3xl font-extrabold text-neon-pink mt-1.5 text-glow-pink cursor-pointer hover:underline"
+                  onClick={() => navigate({ to: '/search-number', search: (old) => ({ ...old, number: gan?.number }) })}
+                >
                   {gan?.number} <span className="text-xs font-semibold text-text-secondary">({gan?.gap} {t('table_current_gap').toLowerCase()})</span>
                 </h3>
               </div>
@@ -181,7 +188,11 @@ export function OverviewPage() {
             <h4 className="text-xs font-bold uppercase text-neon-gold tracking-wider mb-3">{t('overview_top_hot')}</h4>
             <div className="flex flex-col gap-2">
               {[...analytics.numberStats].sort((a,b) => b.count - a.count).slice(0, 5).map((n, i) => (
-                <div key={i} className="flex justify-between items-center bg-white/[0.02] hover:bg-white/[0.04] border border-white/5 rounded-xl px-4 py-2.5 transition-all duration-200">
+                <div 
+                  key={i} 
+                  className="flex justify-between items-center bg-white/[0.02] hover:bg-white/[0.04] border border-white/5 rounded-xl px-4 py-2.5 transition-all duration-200 cursor-pointer"
+                  onClick={() => navigate({ to: '/search-number', search: (old) => ({ ...old, number: n.number }) })}
+                >
                   <span className="font-extrabold text-lg text-neon-gold text-glow-gold">{n.number}</span>
                   <span className="text-xs text-text-secondary font-medium">{n.count} {t('overview_apps')} ({n.percent}%)</span>
                 </div>
@@ -194,7 +205,11 @@ export function OverviewPage() {
             <h4 className="text-xs font-bold uppercase text-neon-pink tracking-wider mb-3">{t('overview_top_cold')}</h4>
             <div className="flex flex-col gap-2">
               {[...analytics.numberStats].sort((a,b) => a.count - b.count).slice(0, 5).map((n, i) => (
-                <div key={i} className="flex justify-between items-center bg-white/[0.02] hover:bg-white/[0.04] border border-white/5 rounded-xl px-4 py-2.5 transition-all duration-200">
+                <div 
+                  key={i} 
+                  className="flex justify-between items-center bg-white/[0.02] hover:bg-white/[0.04] border border-white/5 rounded-xl px-4 py-2.5 transition-all duration-200 cursor-pointer"
+                  onClick={() => navigate({ to: '/search-number', search: (old) => ({ ...old, number: n.number }) })}
+                >
                   <span className="font-extrabold text-lg text-neon-pink text-glow-pink">{n.number}</span>
                   <span className="text-xs text-text-secondary font-medium">{n.count} {t('overview_apps')} ({n.percent}%)</span>
                 </div>

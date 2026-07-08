@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSearch } from '@tanstack/react-router';
+import { useSearch, useNavigate } from '@tanstack/react-router';
 import { useTranslation, Trans } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle } from 'lucide-react';
@@ -21,6 +21,7 @@ interface AnalyticsData {
 
 export function FrequenciesPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const searchParams = useSearch({ strict: false }) as Record<string, string>;
 
   const region = searchParams.region || '';
@@ -96,6 +97,7 @@ export function FrequenciesPage() {
               <div 
                 key={idx} 
                 className="aspect-square flex flex-col items-center justify-center rounded-xl border font-semibold transition-all duration-300 cursor-pointer hover:scale-110 hover:z-10 hover:border-neon-cyan hover:shadow-lg hover:shadow-neon-cyan/20"
+                onClick={() => navigate({ to: '/search-number', search: (old) => ({ ...old, number: item.number }) })}
                 style={{ 
                   backgroundColor: `rgba(0, 240, 255, ${alpha})`,
                   borderColor: item.isKep ? 'rgba(255, 215, 0, 0.45)' : 'rgba(255, 255, 255, 0.05)'
@@ -133,7 +135,12 @@ export function FrequenciesPage() {
               {[...analytics.numberStats].sort((a,b) => b.count - a.count).map((item, index) => (
                 <tr key={item.number} className="hover:bg-white/[0.02] transition-colors duration-150">
                   <td className="px-5 py-3.5 text-sm text-text-secondary font-semibold">{index + 1}</td>
-                  <td className="px-5 py-3.5 font-black text-neon-cyan text-base text-glow-cyan">{item.number}</td>
+                  <td 
+                    className="px-5 py-3.5 font-black text-neon-cyan text-base text-glow-cyan cursor-pointer hover:underline"
+                    onClick={() => navigate({ to: '/search-number', search: (old) => ({ ...old, number: item.number }) })}
+                  >
+                    {item.number}
+                  </td>
                   <td className="px-5 py-3.5 text-sm font-medium">{item.count} {t('val_times')}</td>
                   <td className="px-5 py-3.5 text-sm font-medium">{item.percent}%</td>
                   <td className="px-5 py-3.5 text-sm font-medium text-text-secondary">{item.gap} {t('val_draws_ago')}</td>
