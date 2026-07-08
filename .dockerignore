@@ -32,6 +32,7 @@ pnpm-debug.log*
 
 # Database (we use volume instead)
 *.db
+!apps/backend/lottery.db
 *.db-journal
 *.db-shm
 *.db-wal
