@@ -3,8 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "pnpm -r --parallel dev",
-    "dev:backend": "pnpm --filter vietnam-lottery-backend start",
-    "dev:frontend": "pnpm --filter vietnam-lottery-frontend dev",
+    "dev:backend": "pnpm --filter vietnam-lottery-backend dev",
     "build": "pnpm -r --if-present build",
     "test-crawl": "pnpm --filter vietnam-lottery-backend test-crawl",
     "crawl": "pnpm --filter vietnam-lottery-backend crawl"

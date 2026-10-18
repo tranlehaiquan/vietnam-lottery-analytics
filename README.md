@@ -11,8 +11,7 @@ The project is structured as a pnpm monorepo:
 ```
 vietnam-lottery-analytics/
 ├── apps/
-│   ├── backend/     # Express API server (SQLite database connection)
-│   └── frontend/    # Vite React application styled with Tailwind CSS v4
+│   └── backend/     # Fastify API server (SQLite/Turso database connection)
 ├── packages/
 │   └── crawler/     # Shared, database-independent HTML scraper package
 ├── package.json     # Workspace commands and scripts
@@ -34,7 +33,7 @@ pnpm install
 ```
 
 ### Running the Development Environment
-To spin up both the **backend Express API server** (on port `5001`) and the **frontend Vite Dev server** (on port `5173`) concurrently, run:
+To spin up the backend API server (on port `5001`), run:
 ```bash
 pnpm dev
 ```

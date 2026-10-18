@@ -16,15 +16,6 @@ services:
     networks:
       - dokploy-network
 
-  frontend:
-    build:
-      context: .
-      dockerfile: apps/frontend/Dockerfile
-    depends_on:
-      - backend
-    restart: unless-stopped
-    networks:
-      - dokploy-network
 
 networks:
   dokploy-network:
