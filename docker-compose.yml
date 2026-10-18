@@ -9,18 +9,9 @@ services:
       - NODE_ENV=production
       - PORT=5001
       - DATA_DIR=/app/apps/backend
-      # Feature flag: set to 'true' to enable the POST /api/crawl endpoint
+      - DATABASE_URL=file:/app/apps/backend/lottery.db
+      # Feature flag: set to 'true' to enable the POST /v1/admin/crawl endpoint
       - ALLOW_CRAWL=false
-    restart: unless-stopped
-    networks:
-      - dokploy-network
-
-  frontend:
-    build:
-      context: .
-      dockerfile: apps/frontend/Dockerfile
-    depends_on:
-      - backend
     restart: unless-stopped
     networks:
       - dokploy-network

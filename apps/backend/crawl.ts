@@ -1,4 +1,4 @@
-import { crawlRange } from './crawler.ts';
+import { crawlRange } from './src/crawler.ts';
 
 async function run(): Promise<void> {
   const rawArgs = process.argv.slice(2);
